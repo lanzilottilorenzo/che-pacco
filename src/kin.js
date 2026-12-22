@@ -76,5 +76,5 @@ function banter(){
 
 /* ===== Parlata di casa: ogni tanto scappa un'espressione della propria regione ===== */
 const DIA=[["Boja fàuss,", ["Boja fàuss, che bello!"], ["Oh basta là…"]], ["Alors,", ["Voilà!"], ["Mon Dieu…"]], ["Uè,", ["Taac!"], ["Va a ciapà i ratt…"]], ["Ja, ja,", ["Passt!"], ["Na, na, na…"]], ["Ciò,", ["Ostrega, che bon!"], ["Ciò, che desgrassia…"]], ["Orpo,", ["Mandi, spiccioli!"], ["Orpo…"]], ["Belin,", ["Belin, che bello!"], ["Belin…"]], ["Soccia,", ["Soccia, che roba!"], ["Soccia, che botta…"]], ["Maremma,", ["Maremma, che bello!"], ["Maremma maiala…"]], ["Oh, freghi,", ["Gimo!"], ["Oh, poretti noi…"]], ["Oh, fiòli,", ["Eh, sci, sci!"], ["Mannaggia la peppa…"]], ["Aò,", ["Daje!"], ["Mortacci…"]], ["Uagliò,", ["Frechete!"], ["Mo' so' guai…"]], ["Uagliù,", ["Mo' ci vuole!"], ["Uagliù, che guaio…"]], ["Guagliù,", ["Jamme jà!"], ["Maronna mia…"]], ["Meh,", ["Meh, bravi!"], ["Madò…"]], ["Uagliò,", ["Mo' sì!"], ["Eh, mo' basta…"]], ["Cumpà,", ["Jamu!"], ["Mannaja…"]], ["Mizzica,", ["Amunì!"], ["Bedda matri…"]], ["Eia,", ["Aiò!"], ["Mischineddu…"]]];
-const react=(w,bad)=>chance(.45)?pick(DIA[w][bad?2:1]):line(bad?"kinHigh":"kinLow");
-const accent=(w,t)=>chance(.4)?`${DIA[w][0]} ${t[0].toLowerCase()}${t.slice(1)}`:t;
+const react=(w,bad)=>chance(.45)?pick(DIA[reg(w)][bad?2:1]):line(bad?"kinHigh":"kinLow");
+const accent=(w,t)=>chance(.4)?`${DIA[reg(w)][0]} ${t[0].toLowerCase()}${t.slice(1)}`:t;

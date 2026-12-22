@@ -10,7 +10,7 @@ function newState(mode){
   const LO=mode.low||LOW, HI=mode.high||HIGH, all=[...LO,...HI];
   const prizes=[...LO.map(v=>({value:v,side:"low"})),{mystery:true,side:"high",value:pick(all)},...HI.map(v=>({value:v,side:"high"}))];
   const last=mode.seed?[]:store.get("dishes",[]), foods=(THEME?THEME.dishes:DISHES).map(d=>{ const f=d.filter(x=>!last.includes(x)); return pick(f.length?f:d); }); if(!mode.seed) store.set("dishes",foods);
-  const names=shuffle(foods.map((name,who)=>({name,who}))), dealt=shuffle(prizes);
+  const seats=guests(mode), names=shuffle(foods.map((name,r)=>({name,who:seats[r]}))), dealt=shuffle(prizes);
   const g={ mode, helps:{...mode.helps}, refused:0, won:0, sinceSfida:1, lostHigh:null, myst:mean(all), topHigh:Math.max(...HI), prizes, foods, boxes:names.map((n,i)=>({...n,prize:dealt[i],open:false})), mine:-1, lucky:pick(foods),
     calls:[], swaps:0, offers:[], lastEV:null, log:[],
     // L'umore dello zio cambia a ogni partita e si sposta durante il gioco
@@ -124,8 +124,8 @@ async function call(early){
 /* ===== Apertura ===== */
 async function openBox(i,ended){
   const b=G.boxes[i], p=b.prize, el=pack_(i), kin=KIN[b.who];
-  const commit=()=>{ b.open=true; p.gone=true; const al=collected(); if(!al.has(b.name)&&DISHES[b.pw??b.who].includes(b.name)) store.set("album",[...al,b.name]); b.shown={hi:p.mystery?true:p.side==="high",text:p.mystery&&!ended?"Sorpresa":eur(p.value)}; draw(i); };
-  if(!ended) (G.met??=[]).push(b.who);
+  const commit=()=>{ b.open=true; p.gone=true; const al=collected(); if(!al.has(b.name)&&DISHES[reg(b.pw??b.who)].includes(b.name)) store.set("album",[...al,b.name]); b.shown={hi:p.mystery?true:p.side==="high",text:p.mystery&&!ended?"Sorpresa":eur(p.value)}; draw(i); };
+  if(!ended) (G.met??=[]).push(b.who), store.set("seen",[...new Set([...store.get("seen",[]),b.who])]);
   if(dramatic()&&!G.auto&&(!ended||i===G.mine)){ phone(false); draw(); await spotlight(i,commit,ended&&i===G.mine); }
   else{
   draw(); el.classList.add("shake"); sfx.tap();

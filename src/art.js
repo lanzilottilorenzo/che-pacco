@@ -120,7 +120,7 @@ function person(o){
   `<g class="mh">${P("M-11 18C-4 20 4 20 11 18C10 30 -10 30 -11 18Z","#6d1a20",`stroke="${ln}" stroke-width="1"`)}${P("M-9.500 19.500C-4 21 4 21 9.500 19.500L9 22.500C4 24 -4 24 -9 22.500Z","#fffaf0")}${E(0,26,5,2.2,"#e2656b")}</g>`+
   `<g class="ms">${S("M-7 25C-3 20 3 20 7 25",dark(sk,.62),2.4)}</g><g class="mm">${S("M-7 22C0 25 6 23 11 17",dark(sk,.62),2.4)}</g>`+
   mouths(o,sk)+MUST[o.must||"none"](o.hair)+"</g>"+hf+`<g class="face">`+
-  (o.glasses?both(s=>`<rect x="${s*11-8.5}" y="-8" width="17" height="15" rx="${o.glasses==="round"?7.5:4}" fill="#cfe6ea" fill-opacity=".22" stroke="${o.gcol||"#3a2418"}" stroke-width="2"/>`+S(`M${s*11-4} 2l5 -6`,"#fff",1.3,'opacity=".7"'))+S("M-2.500 -2C-1 -3.500 1 -3.500 2.500 -2",o.gcol||"#3a2418",2):"")+"</g>"+
+  (o.glasses?both(s=>`<rect x="${s*11-8.5}" y="-8" width="17" height="15" rx="${o.glasses==="round"?7.5:4}" fill="${o.gfill||"#cfe6ea"}" fill-opacity="${o.gfill?.5:.22}" stroke="${o.gcol||"#3a2418"}" stroke-width="2"/>`+S(`M${s*11-4} 2l5 -6`,"#fff",1.3,'opacity=".7"'))+S("M-2.500 -2C-1 -3.500 1 -3.500 2.500 -2",o.gcol||"#3a2418",2):"")+"</g>"+
   hatOf(o,w,h)+overOf(o)+`</g>`;
 }
 

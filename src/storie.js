@@ -21,7 +21,7 @@ const STORIE=[
 ["Tre mariti, tre funerali, tre vestiti neri diversi. La gente parla. Io dico solo che cucino con passione.","Con Ettore c'era del tenero. Niente di serio: due sguardi, un cannolo, un fine settimana a Taormina.","Dopo il funerale mi ha scritto: «Adesso sono libero». Gli ho risposto di no. I miei mariti prima mi sposano e poi muoiono. Lui aveva sbagliato l'ordine."],
 ["Ho cent'anni. A ogni compleanno gli eredi mi chiedono come sto, con il tono di chi spera in una risposta diversa.","A Ettore il consiglio l'ho dato io: «Prova a morire. Ti vogliono subito tutti più bene, e la domenica dormi».","C'era una scommessa: chi muore per ultimo paga il pranzo. Lui dice che ha vinto. Io dico che così non vale."]
 ];
-const VERITA="Se leggi queste righe, li hai fatti parlare tutti. Io non ci sono riuscito in ottantasei anni. Sono vivo, sto bene, e la domenica dormo. Il testamento è dentro un pacco, uno qualunque: Paco lo cerca da due anni, per questo compra. I soldi delle offerte, se te lo chiedi, sono miei. C'è scritta una riga sola: «Tutto a chi è venuto a pranzo, niente a chi ha chiesto quanto». Adesso aprine un altro. E acqua in bocca.";
+const VERITA="Se leggi queste righe, ne hai fatti parlare parecchi. Io non ci sono riuscito in ottantasei anni. Sono vivo, sto bene, e la domenica dormo. Il testamento è dentro un pacco, uno qualunque: Paco lo cerca da due anni, per questo compra. I soldi delle offerte, se te lo chiedi, sono miei. C'è scritta una riga sola: «Tutto a chi è venuto a pranzo, niente a chi ha chiesto quanto». Adesso aprine un altro. E acqua in bocca.";
 const ETTORE={n:"Nonno Ettore",skin:"#dfa67c",hair:"#efeae2",style:"bald",must:"thick",glasses:"square",gcol:"#6b4027",hat:"coppola",hatC:"#4a5a48",wear:"knit",top:"#7a3b33",old:1,nose:1.35,w:27,brow:"#ddd6cc"};
 const segreti=()=>store.get("segreti",{}), nSegreti=()=>Object.values(segreti()).reduce((a,b)=>a+b,0);
 async function secret(){ // a fine partita uno dei parenti incontrati si confida
@@ -33,6 +33,7 @@ async function secret(){ // a fine partita uno dei parenti incontrati si confida
   const w=await guard(new Promise(r=>two.forEach(k=>{ const q=el("button","teller",`${portrait(KIN[k])}<b>${KIN[k].n}</b><span>Parte ${(s[k]||0)+1} di 3</span>`); q.onclick=()=>r(k); b.append(q); syncDefs(); })));
   sfx.tap(); await page(KIN[w],KIN[w].n,`Parte ${(s[w]||0)+1} di 3`,tell(w),"Acqua in bocca");
   if(nSegreti()>=60&&!store.get("verita",0)){ store.set("verita",1); save_(5000); sfx.win(); await page(ETTORE,"La verità sul nonno","Una lettera, spedita da Campobasso. Dentro ci sono anche 5.000 € per te",VERITA,"Non dico niente"); }
+  if(nSegreti()>=120&&!store.get("confessione",0)){ store.set("confessione",1); save_(10000); sfx.win(); await page(PACO,"La confessione di Zio Paco","Un biglietto, piegato in quattro. Dentro ci sono 10.000 € per te",LETTERA,"Porto il dolce"); }
   closeMini(); $("mBody").className="";
 }
 async function page(o,title,sub,text,ok){
@@ -40,5 +41,5 @@ async function page(o,title,sub,text,ok){
   await guard(new Promise(r=>go.onclick=r)); hush(p.firstChild);
 }
 function openStory(w){ // dall'album si rileggono
-  const d=$("story"), n=w<0?1:segreti()[w]||0, o=w<0?ETTORE:KIN[w]; d.querySelector("div").innerHTML=`<div class="top_">${portrait(o)}<h2>${w<0?"La verità sul nonno":"Il segreto di "+o.n}</h2></div>${(w<0?[VERITA]:STORIE[w]).map((t,i)=>i<n?`<p>${t}</p>`:`<p class="no">Parte ${i+1}: ancora da ascoltare.</p>`).join("")}`; syncDefs(); d.showModal();
+  const d=$("story"), n=w<0?1:segreti()[w]||0, F=FINALI[w], o=F?F[1]():KIN[w]; d.querySelector("div").innerHTML=`<div class="top_">${portrait(o)}<h2>${F?F[0]:"Il segreto di "+o.n}</h2></div>${(F?[F[2]]:STORIE[w]).map((t,i)=>i<n?`<p>${t}</p>`:`<p class="no">Parte ${i+1}: ancora da ascoltare.</p>`).join("")}`; syncDefs(); d.showModal();
 }
