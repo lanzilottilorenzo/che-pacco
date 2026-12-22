@@ -10,7 +10,7 @@ function rank(){ const r=store.get("rank",null)||{nick:"",tot:0,n:0,world:false,
 const weekScore=(r=rank())=>r.best.reduce((a,b)=>a+b,0);
 function pointsFor(won){ let p=Math.sqrt(Math.max(0,won))+(G.good?40:0)+G.won*25; if(G.mode.seed||G.mode.special) p*=1.5; return Math.min(MAXP,Math.round(p)); }
 function addPoints(won){
-  const p=pointsFor(won), r=rank(), old=weekScore(r); r.best=[...r.best,p].sort((a,b)=>b-a).slice(0,TOP); r.tot+=p; r.n++; store.set("rank",r); const now=weekScore(r); if(now>old) sendWorld();
+  const p=pointsFor(won), r=rank(), old=weekScore(r); r.best=[...r.best,p].sort((a,b)=>b-a).slice(0,TOP); r.tot+=p; r.n++; store.set("rank",r); const now=weekScore(r); if(now>old) sendWorld().then(ok=>ok&&r.world&&placeToast());
   return `Punti: +${p}${now-old<p?` (in classifica contano le tue ${TOP} migliori partite: +${now-old})`:""}.`;
 }
 /* Codice da mandare agli amici: nickname, settimana e punti */
@@ -31,27 +31,29 @@ async function api(fn,body){
   const h={"Content-Type":"application/json",apikey:ONLINE.key}; if(ONLINE.key.startsWith("eyJ")) h.Authorization="Bearer "+ONLINE.key;
   const r=await fetch(`${ONLINE.url.replace(/\/+$/,"")}/rest/v1/rpc/${fn}`,{method:"POST",headers:h,body:JSON.stringify(body),signal:AbortSignal.timeout(9000)}); if(!r.ok) throw new Error("server "+r.status); return r.status===204?null:r.json();
 }
-async function sendWorld(){ const r=rank(); if(!ONLINE.url||!r.world||!r.nick||!r.best.length) return true; try{ await api("segna_punti",{p_chiave:r.key,p_nick:r.nick,p_punti:weekScore(r)}); return true; }catch{ return false; } }
-let rankTab="week", rankMsg="";
+async function sendWorld(){ const r=rank(); if(!ONLINE.url||!r.world||!r.nick) return true; try{ await api("segna_punti",{p_chiave:r.key,p_nick:r.nick,p_punti:weekScore(r)}); return true; }catch{ return false; } }
+async function placeToast(){ try{ const me=(await api("classifica",{p_chiave:rank().key})).find(x=>x.tu); if(me) toast(`Classifica mondiale: sei al posto ${+me.posto} con ${punti_(+me.punti)}.`); }catch{} }
+addEventListener("online",()=>sendWorld()); sendWorld(); // se l'ultima volta non c'era connessione, il punteggio parte adesso
+let rankTab=ONLINE.url?"world":"week", rankMsg="", liveT=0;
 function rankRows(l){ let k=0; return `<ol class="rank_">${l.map((x,i)=>`<li class="${x.me?"me":""}"><i>${x.pos??i+1}</i>${x.kin!==undefined?portrait(KIN[x.kin]):`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="${x.me?"#d9442c":"#3f8fb5"}"/></svg><u>${esc([...x.n][0]||"?").toUpperCase()}</u>`}<b>${esc(x.n)}${x.me?" (tu)":""}</b><span>${x.kin!==undefined?"parente":x.old?"settimana scorsa":""}</span><em>${punti_(x.p)}</em></li>`).join("")}</ol>`; }
 function rankView(v,back){
-  const r=rank(), f=Object.values(store.get("friends",{})), me={n:r.nick||"Tu",me:true}, tabs=[["week","Questa settimana"],["all","Di sempre"],...(ONLINE.url?[["world","Mondo"]]:[])]; if(!r.nick) rankTab=rankTab==="world"?"week":rankTab;
-  if(!r.nick||rankTab==="nick"){ const t=rankTab==="nick"?"week":rankTab;
-    v.innerHTML=`<div class="top">${back}<h2>Classifica</h2></div><form class="duel"><p>Come ti chiami in classifica? Va bene un soprannome, non serve il nome vero.</p><label>Soprannome<input name="n" maxlength="14" autocomplete="off"></label><button class="big">Entra in classifica</button></form>`;
-    const q=v.querySelector("form"); q.n.value=r.nick; q.onsubmit=e=>{ e.preventDefault(); const n=cleanNick(q.n.value); if(n.length<2){ toast("Servono almeno due lettere."); return; } store.set("rank",{...r,nick:n}); rankTab=t; sendWorld(); menu("classifica"); }; return; }
+  const r=rank(), f=Object.values(store.get("friends",{})), me={n:r.nick||"Tu",me:true}, tabs=[...(ONLINE.url?[["world","Mondo"]]:[]),["week","Amici e parenti"],["all","Di sempre"]]; clearTimeout(liveT);
+  if(!r.nick||rankTab==="nick"){ const t=ONLINE.url?"world":"week";
+    v.innerHTML=`<div class="top">${back}<h2>Classifica</h2></div><form class="duel"><p>Come ti chiami in classifica? Va bene un soprannome, non serve il nome vero.${ONLINE.url&&(!r.nick||r.world)?" Il soprannome e i tuoi punti vanno online da soli e li vedono tutti i giocatori.":""}</p><label>Soprannome<input name="n" maxlength="14" autocomplete="off"></label><button class="big">Entra in classifica</button></form>`;
+    const q=v.querySelector("form"); q.n.value=r.nick; rankTab=t; q.onsubmit=e=>{ e.preventDefault(); const n=cleanNick(q.n.value); if(n.length<2){ toast("Servono almeno due lettere."); return; } store.set("rank",{...r,nick:n,world:r.nick?r.world:!!ONLINE.url}); rankTab=t; menu("classifica"); if(!r.nick&&ONLINE.url) toast("Sei online. I tuoi punti si aggiornano da soli."); }; return; }
   let list=""; if(rankTab==="week") list=rankRows([{...me,p:weekScore(r)},...f.map(x=>({n:x.n,p:x.w===r.week?x.p:0,old:x.w!==r.week})),...botScores()].sort((a,b)=>b.p-a.p||(a.me?-1:1)));
   if(rankTab==="all") list=rankRows([{...me,p:r.tot},...f.map(x=>({n:x.n,p:x.tot}))].sort((a,b)=>b.p-a.p));
-  if(rankTab==="world") list=r.world?`<p class="note_" id="wList">Chiedo al mondo…</p>`:`<div class="note_"><p>Per comparire nella classifica mondiale il gioco manda solo il soprannome e i punti della settimana. Li vedono tutti.</p><button class="big_" data-rank="join">Partecipa</button></div>`;
+  if(rankTab==="world") list=r.world?`<div id="wList"><p class="note_">Chiedo al mondo…</p></div>`:`<div class="note_"><p>Per comparire nella classifica mondiale il gioco manda solo il soprannome e i punti della settimana. Li vedono tutti.</p><button class="big_" data-rank="join">Partecipa</button></div>`;
   v.innerHTML=`<div class="top">${back}<h2>Classifica</h2><p>Contano le tue ${TOP} migliori partite della settimana. Si riparte da zero ogni lunedì.</p></div><div class="tabs_">${tabs.map(([k,n])=>`<button class="mini ${rankTab===k?"on_":""}" data-rank="${k}" aria-pressed="${rankTab===k}">${n}</button>`).join("")}</div>${list}
-    <div class="note_"><p><b>Sfida gli amici.</b> Copia il tuo punteggio e mandalo in chat. Loro lo incollano qui sotto, e tu incolli il loro.</p><form class="code_"><button type="button" data-rank="copy">Copia il mio punteggio</button><input name="c" autocomplete="off" aria-label="Codice di un amico" placeholder="Incolla qui il messaggio di un amico"><button>Aggiungi</button></form><p id="rMsg" aria-live="polite">${esc(rankMsg)}</p>
+    <div class="note_">${rankTab==="world"&&r.world?`<p><b>Classifica in diretta.</b> I tuoi punti partono da soli a fine partita e qui si aggiorna tutto ogni 15 secondi. Non devi mandare niente a nessuno.</p>`:rankTab!=="week"?"":`<p><b>Senza internet?</b> Copia il tuo punteggio e mandalo in chat. Loro lo incollano qui sotto, e tu incolli il loro.</p><form class="code_"><button type="button" data-rank="copy">Copia il mio punteggio</button><input name="c" autocomplete="off" aria-label="Codice di un amico" placeholder="Incolla qui il messaggio di un amico"><button>Aggiungi</button></form>`}<p id="rMsg" aria-live="polite">${esc(rankMsg)}</p>
     <p class="how_">Punti di una partita: la radice quadrata della vincita (10.000 € fanno 100, 100.000 € fanno 316), più 40 se hai scelto bene e 25 per ogni sfida vinta. Sfida del giorno e serate speciali valgono una volta e mezza. In due e tra amici non si fanno punti.</p><button class="sec" data-rank="nick">Cambia soprannome</button>${f.length?` <button class="sec" data-rank="clear">Togli gli amici</button>`:""}${ONLINE.url&&r.world?` <button class="sec" data-rank="leave">Esci dal mondo</button>`:""}</div>`; rankMsg="";
-  v.querySelector(".code_").onsubmit=e=>{ e.preventDefault(); const t=e.target.c.value, x=readCode(t); rankMsg=x||"Aggiunto. Vediamo chi ride adesso."; if(x) $("rMsg").textContent=x; else menu("classifica"); };
+  const cf=v.querySelector(".code_"); if(cf) cf.onsubmit=e=>{ e.preventDefault(); const t=e.target.c.value, x=readCode(t); rankMsg=x||"Aggiunto. Vediamo chi ride adesso."; if(x) $("rMsg").textContent=x; else menu("classifica"); };
   if(rankTab==="world"&&r.world) loadWorld();
 }
-async function loadWorld(){
-  const ok=await sendWorld(), box=()=>$("wList"); try{ const d=await api("classifica",{p_chiave:rank().key}); if(!box()) return; if(!d.length){ box().textContent="Questa settimana non ha ancora giocato nessuno. Il primo posto è libero."; return; }
-    box().outerHTML=`<div>${rankRows(d.map(x=>({n:cleanNick(x.nick)||"Anonimo",p:+x.punti||0,pos:+x.posto||0,me:x.tu===true})))}${ok?"":`<p class="note_">Il tuo ultimo punteggio non è partito. Riprova tra poco.</p>`}</div>`;
-  }catch{ if(box()) box().textContent="La classifica mondiale non risponde. Controlla la connessione e riprova."; }
+async function loadWorld(first=true){
+  const box=()=>$("menu").hidden?null:$("wList"), say=t=>{ const b=box(); if(b) b.innerHTML=`<p class="note_">${t}</p>`; }, ok=first?await sendWorld():true; clearTimeout(liveT); if(!box()) return; liveT=setTimeout(()=>loadWorld(false),15000); if(document.hidden&&!first) return; try{ const d=await api("classifica",{p_chiave:rank().key}); if(!box()) return; if(!d.length){ say("Questa settimana non ha ancora giocato nessuno. Il primo posto è libero."); return; }
+    box().innerHTML=`${rankRows(d.map(x=>({n:cleanNick(x.nick)||"Anonimo",p:+x.punti||0,pos:+x.posto||0,me:x.tu===true})))}${ok?"":`<p class="note_">Il tuo ultimo punteggio non è partito. Riprova tra poco.</p>`}`;
+  }catch{ if(first||!box()?.querySelector(".rank_")) say("La classifica mondiale non risponde. Controlla la connessione: riprovo da sola."); }
 }
 async function rankClick(k){
   const r=rank(); if(k==="copy"){ const t=`Che Pacco? Questa settimana ho ${punti_(weekScore(r))}. Incolla questo messaggio nella Classifica del gioco: ${myCode()}`; try{ await navigator.clipboard.writeText(t); $("rMsg").textContent="Copiato. Incollalo nella chat."; }catch{ const i=document.querySelector(".code_ input"); i.value=t; i.select(); $("rMsg").textContent="Copialo da qui: è già selezionato."; } return; }

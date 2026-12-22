@@ -44,7 +44,7 @@ Se aggiungi un file, mettilo anche nell'elenco in `build.py`.
 
 Usa un progetto Supabase. `server/classifica-mondiale.sql` crea la tabella e le funzioni. La chiave in `classifica.js` è quella pubblica e può stare nel codice. La chiave segreta e la password del database non vanno mai messe qui.
 
-**Attenzione:** anche le partite di prova finiscono nella classifica vera, se hai premuto «Partecipa».
+**Attenzione:** anche le partite di prova finiscono nella classifica vera, se hai scelto un soprannome.
 
 ## Lavorare in due
 

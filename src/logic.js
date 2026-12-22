@@ -282,8 +282,8 @@ async function finish(won,note,how){
   if(won>=10000||stars){ sfx.win(); crowd("x-h"); confetti(); } else crowd("x-s");
   while(true){
     show(head,{big:eur(won),hint:`${note} Nel salvadanaio: +${eur(put)}. ${pts}`,who:won>=10000||stars?"happy":"calm",pal:wish&&(!G.dream||chance(.6))?wish:G.dream?(won>=G.dream[2]?`E adesso ${G.dream[1]} si fa. Mi porti?`:`Per ${G.dream[1]} serve un'altra partita.`):""});
-    const a=await buttons([...(next?[["Prossimo pranzo",3,true]]:[]),...(m.seed?[]:[[m.level!==undefined?"Riprova":"Gioca ancora",1,!next]]),["Menu",2],...(m.seed||m.level!==undefined?[]:[["Negozio",4]]),["Cartolina",0]]);
-    if(a===3) return play(levelMode(m.level+1)); if(a===1) return play(m); if(a===2) return menu(m.level!==undefined?"scalata":"home"); if(a===4) return menu("shop");
+    const a=await buttons([...(next?[["Prossimo pranzo",3,true]]:[]),...(m.seed?[]:[[m.level!==undefined?"Riprova":"Gioca ancora",1,!next]]),["Menu",2],...(m.seed||m.level!==undefined?[]:[["Negozio",4]]),...(ONLINE.url&&!rank().nick?[["Vai online",5]]:[]),["Cartolina",0]]);
+    if(a===3) return play(levelMode(m.level+1)); if(a===1) return play(m); if(a===2) return menu(m.level!==undefined?"scalata":"home"); if(a===4) return menu("shop"); if(a===5) return menu("classifica");
 await postcard(won,how);
   }
 }
