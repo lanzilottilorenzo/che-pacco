@@ -25,7 +25,7 @@ const CLOTHS={ base:["#fff3df","#cf3a2c","check"], blu:["#f7f6ee","#2c5f9e","che
   natale:["#a8271f","#8a1c18","motif",(x,y,s)=>star5(x,y,7*s,"#ffe9b8")], mare:["#fffaf0","#3f9fc4","stripe"], nozze:["#fffdf8","#f0d9d6","motif",(x,y,s)=>C(x-3*s,y,3.6*s,"#eeb3b8")+C(x+3*s,y,3.6*s,"#f3c6c8")+C(x,y-3*s,3.6*s,"#f7d8d6")] };
 const clothOf=()=>CLOTHS[THEME?THEME.id:look("cloth")]||CLOTHS.base;
 /* pareti: due tinte, motivo, colore motivo, legno */
-const WALLS={ base:["#3a7566","#437f6f","leaf","#e8c778","#6b4027"], terra:["#b5623f","#bd6d49","leaf","#ffe0b0","#5a3323"], blu:["#26355f","#2c3d6b","dot","#f4c531","#4a3328"], rosa:["#c98291","#d08d9b","dot","#fff0e6","#7a4538"], maiolica:["#f3ead6","#efe4cb","tile","#2c5f9e","#2f5a86"], oro:["#7a2433","#842b3b","damask","#e0b040","#3c1f1a"] };
+const WALLS={ base:["#ffdf9e","#fbd68d","leaf","#d99a4a","#3f7a68"], terra:["#b5623f","#bd6d49","leaf","#ffe0b0","#5a3323"], blu:["#26355f","#2c3d6b","dot","#f4c531","#4a3328"], rosa:["#c98291","#d08d9b","dot","#fff0e6","#7a4538"], maiolica:["#f3ead6","#efe4cb","tile","#2c5f9e","#2f5a86"], oro:["#7a2433","#842b3b","damask","#e0b040","#3c1f1a"] };
 /* cosa si vede dalla finestra, nel riquadro 49,27 100x94 */
 const VIEWS={
   base:()=>`<rect x="49" y="27" width="100" height="94" fill="url(#sky)"/>${C(124,48,11,"#fff0c2")}${P("M49 104L66 84L78 96L92 70L112 98L126 86L149 106L149 121L49 121Z","#27324f")}${[[60,108],[74,110],[98,106],[118,110],[134,112]].map(([x,y])=>`<rect x="${x}" y="${y}" width="4" height="5" fill="#ffcf62"/>`).join("")}`,
@@ -187,21 +187,22 @@ function floor_(W,H,wall,wide,a,b){ return `<rect width="${W}" height="${H}" fil
 function room(L,wide){
   const {W,H}=L, wall=wide?250:140; if(THEME?.room) return THEME.room(W,H,wall,wide);
   const WL=WALLS[look("wall")]||WALLS.base, xmas=THEME?.id==="natale", view=VIEWS[THEME?.view||(xmas?"neve":look("view"))]||VIEWS.base;
-  let s=floor_(W,H,wall,wide,"#8c4a2e","#94532f")+wallpaper(WL,W,wall);
-  s+=`<rect y="${wall-70}" width="${W}" height="70" fill="${slope(WL[4])}"/><rect y="${wall-74}" width="${W}" height="7" fill="${lite(WL[4],.15)}"/>`;
+  let s=scacchi(W,H,wall,wide)+wallpaper(WL,W,wall);
+  const zh=wide?70:44, passo=wide?65:33; // zoccolo di legno a doghe
+  s+=`<rect y="${wall-zh}" width="${W}" height="${zh}" fill="${WL[4]}"/>`+seq(Math.ceil(W/passo),i=>S(`M${i*passo} ${wall-zh}V${wall}`,dark(WL[4],.35),2.5))+`<rect x="-9" y="${wall-zh-8}" width="${W+18}" height="9" fill="#fff2d2" stroke="${INK}" stroke-width="3"/><rect x="-9" y="${wall-5}" width="${W+18}" height="6" fill="${INK}"/>`;
   const win=`<rect x="40" y="18" width="118" height="112" rx="4" fill="${slope("#8f5a36")}"/>${view()}${S("M99 27L99 121M49 74L149 74","#8f5a36",5)}${P("M36 14C60 40 58 84 40 134L28 134L28 14Z",slope("#b8402c"))}${P("M162 14C138 40 140 84 158 134L170 134L170 14Z",slope("#b8402c"))}<rect x="24" y="9" width="150" height="8" rx="4" fill="#c9973f"/>${["gatto","piccione"].filter(hasThing).map(k=>THINGS[k].d()).join("")}`;
   const shelf=`<rect x="872" y="70" width="140" height="9" rx="2" fill="${slope("#8f5a36")}"/>${SHELVES[look("mensola")]?SHELVES[look("mensola")]():`${[[886,"#4d7a3a"],[906,"#7a2433"],[926,"#c98f2b"]].map(([x,c])=>P(`M${x-7} 70L${x-7} 46C${x-7} 40 ${x-3} 38 ${x-3} 32L${x-3} 24L${x+3} 24L${x+3} 32C${x+3} 38 ${x+7} 40 ${x+7} 46L${x+7} 70Z`,ball(c))+`<rect x="${x-6}" y="50" width="12" height="11" fill="#fff2d8"/>`).join("")}${E(966,64,21,6,ball("#e8dcc4"))}${E(966,54,17,10,ball("#dc8a2e"))}${C(957,48,8,ball("#e39a34"))}${C(973,47,8,ball("#d97a24"))}`}`;
   if(wide){
-    s+=`<g>${win}</g>`+(xmas?`<g transform="translate(958 246)">${TREE}</g>`:`<g>${shelf}</g>`);
-    if(PICS[look("quadri")]) s+=[234,772].map((x,n)=>`<g transform="translate(${x} 41)">${frame(n,look("quadri"))}</g>`).join("");
-    else s+=[[232,"#e8c08a"],[770,"#b9cbb6"]].map(([x,c],n)=>`<rect x="${x-26}" y="16" width="56" height="50" rx="3" fill="${slope("#c9973f")}"/><rect x="${x-20}" y="22" width="44" height="38" fill="${c}"/>${n?P(`M${x-20} 60L${x-6} 38L${x+4} 50L${x+12} 42L${x+24} 60Z`,"#5a7d62"):C(x-4,40,6,"#8a5a3a")+C(x+9,40,6,"#c98a5e")+P(`M${x-14} 60C${x-12} 46 ${x+4} 46 ${x+5} 60ZM${x} 60C${x+1} 47 ${x+17} 47 ${x+19} 60Z`,"#4a2c3a")}`).join("");
-    for(const k in THINGS) if(THINGS[k].spot!=="win"&&hasThing(k)&&!(THEME?.deco&&!["limone","disco"].includes(THINGS[k].spot))&&!(xmas&&["limone","disco"].includes(THINGS[k].spot))) s+=THINGS[k].d();
+    s+=inked(win)+(xmas?`<g transform="translate(958 246)">${inked(TREE)}</g>`:inked(shelf));
+    if(PICS[look("quadri")]) s+=[234,772].map((x,n)=>`<g transform="translate(${x} 41)">${inked(frame(n,look("quadri")))}</g>`).join("");
+    else s+=inked([[232,"#e8c08a"],[770,"#b9cbb6"]].map(([x,c],n)=>`<rect x="${x-26}" y="16" width="56" height="50" rx="3" fill="${slope("#c9973f")}"/><rect x="${x-20}" y="22" width="44" height="38" fill="${c}"/>${n?P(`M${x-20} 60L${x-6} 38L${x+4} 50L${x+12} 42L${x+24} 60Z`,"#5a7d62"):C(x-4,40,6,"#8a5a3a")+C(x+9,40,6,"#c98a5e")+P(`M${x-14} 60C${x-12} 46 ${x+4} 46 ${x+5} 60ZM${x} 60C${x+1} 47 ${x+17} 47 ${x+19} 60Z`,"#4a2c3a")}`).join(""));
+    for(const k in THINGS) if(THINGS[k].spot!=="win"&&hasThing(k)&&!(THEME?.deco&&!["limone","disco"].includes(THINGS[k].spot))&&!(xmas&&["limone","disco"].includes(THINGS[k].spot))) s+=inked(THINGS[k].d());
   } else {
-    s+=`<g transform="translate(-5 3) scale(.4)">${win}</g><g transform="translate(${W-1016*.4} 3) scale(.4)">${xmas?`<g transform="translate(948 170) scale(.7)">${TREE}</g>`:shelf}</g>`;
-    [["cucu",128],["pesce",86],["peperoni",268],["chitarra",316],["calendario",128],["cinghiale",86],["corno",268],["prosciutto",316]].forEach(([k,x])=>{ if(hasThing(k)&&!THEME?.deco) s+=`<g transform="translate(${x-THINGS[k].x*.34} 1) scale(.34)">${THINGS[k].d()}</g>`; });
+    s+=`<g transform="translate(-5 3) scale(.4)">${inked(win)}</g><g transform="translate(${W-1016*.4} 3) scale(.4)">${xmas?`<g transform="translate(948 170) scale(.7)">${inked(TREE)}</g>`:inked(shelf)}</g>`;
+    [["cucu",128],["pesce",86],["peperoni",268],["chitarra",316],["calendario",128],["cinghiale",86],["corno",268],["prosciutto",316]].forEach(([k,x])=>{ if(hasThing(k)&&!THEME?.deco) s+=`<g transform="translate(${x-THINGS[k].x*.34} 1) scale(.34)">${inked(THINGS[k].d())}</g>`; });
   }
-  s+=(THEME?.deco?.(W,wall,wide)||"")+`<rect width="${W}" height="${H}" fill="url(#lamp)"/>`;
-  return s+`<g transform="translate(${W/2} 0) scale(${wide?1:.7})">${(LAMPS[THEME?.lamp||(xmas?"luci":look("lamp"))]||LAMPS.base)()}</g>`;
+  s+=(THEME?.deco?.(W,wall,wide)||"")+`<rect width="${W}" height="${H}" fill="url(#lamp)" opacity=".6"/>`;
+  return s+`<g transform="translate(${W/2} 0) scale(${wide?1:.7})">${inked((LAMPS[THEME?.lamp||(xmas?"luci":look("lamp"))]||LAMPS.base)())}</g>`;
 }
 const TREE=E(0,0,52,8,"url(#shadow)")+`<rect x="-8" y="-22" width="16" height="22" fill="#5d3720"/>`+[[-18,66,64],[-66,54,60],[-112,40,56]].map(([y,w,h])=>P(`M0 ${y-h}L${w} ${y}C${w*.4} ${y+9} ${-w*.4} ${y+9} ${-w} ${y}Z`,ball("#2f6b45"))).join("")+[[-38,-26],[-10,-22],[22,-28],[46,-22],[-28,-70],[4,-66],[32,-74],[-18,-116],[14,-114],[0,-94],[-6,-46],[24,-50]].map(([x,y],i)=>C(x,y,5.5,ball(["#d9442c","#f4c531","#3f8fb5","#fffaf0"][i%4]))).join("")+star5(0,-172,14,"#f4c531");
 
@@ -227,6 +228,12 @@ function beach(W,H,wall,wide){
   seq(26,i=>C((i*173%1040)*W/1040,wall*1.12+(i*97%(H-wall*1.12)),2,"#c9a866",'opacity=".6"'))+
   (wide?`<g transform="translate(62 250)">${star5(0,0,17,"#ee8a5a")}</g><g transform="translate(985 226)">${C(0,0,22,"#fffaf0")}${seq(3,i=>P("M0 0L-6 -22A22 22 0 0 1 12 -18Z",["#d9442c","#f4c531","#3f8fb5"][i],`transform="rotate(${i*120})"`))}</g>`:"")+
   `<g transform="translate(${W/2} 0) scale(${wide?1:.62})">${P("M-120 46C-110 -14 110 -14 120 46C100 36 80 36 60 46C40 36 20 36 0 46C-20 36 -40 36 -60 46C-80 36 -100 36 -120 46Z",slope("#fffaf0"))}${P("M-60 46C-50 6 -30 -2 0 2C-20 14 -22 30 -20 41C-34 36 -48 38 -60 46ZM60 46C50 6 30 -2 0 2C20 14 22 30 20 41C34 36 48 38 60 46Z",slope("#d9442c"))}</g><rect width="${W}" height="${H}" fill="url(#lamp)" opacity=".45"/>`;
+}
+/* pavimento a scacchi in prospettiva, come nella trattoria */
+function scacchi(W,H,wall,wide){
+  const n=wide?18:12, m=wide?8:12, cx=W/2, y=k=>wall+(H-wall)*Math.pow(k/m,1.35), x=(i,k)=>cx+(i-n/2)*W/n*(1.05+.75*(y(k)-wall)/(H-wall)); let d="";
+  for(let k=0;k<m;k++) for(let i=k%2;i<n;i+=2) d+=`M${x(i,k).toFixed(1)} ${y(k).toFixed(1)}L${x(i+1,k).toFixed(1)} ${y(k).toFixed(1)}L${x(i+1,k+1).toFixed(1)} ${y(k+1).toFixed(1)}L${x(i,k+1).toFixed(1)} ${y(k+1).toFixed(1)}Z`;
+  return `<rect width="${W}" height="${H}" fill="${slope("#c9784e")}"/>`+P(d,"#ecd2a4",'opacity=".8"');
 }
 function garden(W,H,wall,wide){
   const k=wide?1:.6, rose=(x,y,r,c)=>C(x,y,r,ball(c))+C(x,y,r*.4,"#fff",'opacity=".45"');

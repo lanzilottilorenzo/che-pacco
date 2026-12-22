@@ -17,6 +17,8 @@ const C=(x,y,r,fill,extra="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fil
 const E=(x,y,rx,ry,fill,extra="")=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
 const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
 const both=f=>f(-1)+f(1);
+/* Contorno da cartone: la stessa figura, scura e piu larga, messa dietro (la colora il CSS con .sil). Costa meno di un filtro. */
+const INK="#43261a", sil=s=>`<g class="sil">${s}</g>`, inked=s=>sil(s)+s;
 
 /* ===== Capelli: [dietro, davanti] ===== */
 const HAIR={
@@ -105,8 +107,8 @@ function person(o){
   const [hb,hf]=HAIR[o.style||"none"](o.hair,w,h), q={...o,skinC:skinG(sk)}, n=o.nose||1;
   const eye=s=>E(s*10.5,-1,6,o.f?5.9:5.3,"#fffdf6")+C(s*10.5+.6,-.4,3.7,o.eye||"#5a3620")+C(s*10.5+.6,-.4,2,"#160a08")+C(s*10.5-.7,-2,1.2,"#fff")+S(`M${s*10.5-6.500} -2.500C${s*10.5-4} -8.500 ${s*10.5+4} -8.500 ${s*10.5+6.500} -2.500`,ln,o.f?2.4:1.7)+(o.f?S(`M${s*16.500} -4L${s*19.500} -7`,ln,1.7):"");
   return `<clipPath id="${id}"><path d="${body}"/></clipPath>`+
-  `<g class="arms">${both(s=>S(`M${s*(bw-9)} 70L${s*(bw+7)} 40L${s*(bw+1)} 8`,dark(o.top,.12),14)+C(s*(bw+1),0,8,skinG(sk))+S(`M${s*(bw+1)-4} -4l-3 -6M${s*(bw+1)} -5l0 -7M${s*(bw+1)+4} -4l3 -6`,sk,3.6))}</g>`+
-  `<g class="bob" data-n="${o.n||"Paco"}">${hb}${P(body,slope(o.top))}<g clip-path="url(#${id})">${WEAR[o.wear](o.top,q)}${P(body,"url(#sideShade)")}</g>`+
+  `<g class="arms">${sil(both(s=>S(`M${s*(bw-9)} 70L${s*(bw+7)} 40L${s*(bw+1)} 8`,INK,14,'style="stroke-width:19"')+C(s*(bw+1),0,8,INK)))}${both(s=>S(`M${s*(bw-9)} 70L${s*(bw+7)} 40L${s*(bw+1)} 8`,dark(o.top,.12),14)+C(s*(bw+1),0,8,skinG(sk))+S(`M${s*(bw+1)-4} -4l-3 -6M${s*(bw+1)} -5l0 -7M${s*(bw+1)+4} -4l3 -6`,sk,3.6))}</g>`+
+  `<g class="bob" data-n="${o.n||"Paco"}">${sil(hb+P(body,INK)+P("M-10 20L-11 42C-6 49 6 49 11 42L10 20Z",INK)+both(s=>E(s*w,2,5.5,8,INK))+P(head,INK)+BEARD[o.beard||"none"](o.hair,w,h)+hf+hatOf(o,w,h))}${hb}${P(body,slope(o.top))}<g clip-path="url(#${id})">${WEAR[o.wear](o.top,q)}${P(body,"url(#sideShade)")}</g>`+
   P("M-10 20L-11 42C-6 49 6 49 11 42L10 20Z",slope(dark(sk,.14)))+P("M-10 27C-4 35 6 35 10 26L10 34C5 41 -5 41 -10 35Z",dark(sk,.45),'opacity=".45"')+EXTRA[o.extra||"none"]()+
   both(s=>E(s*w,2,5.5,8,skinG(sk))+S(`M${s*w} -2C${s*(w+3)} 0 ${s*(w+2)} 4 ${s*w} 6`,ln,1.1,'opacity=".6"')+(o.ring?C(s*(w+1),13,o.ring,"none",'stroke="#f0bd3a" stroke-width="2.2"'):""))+
   P(head,skinG(sk))+P(head,"url(#sideShade)")+both(s=>E(s*15,11,7,4.6,"#e2473a",`opacity="${o.f?.3:.2}"`))+
@@ -166,19 +168,19 @@ function wrapName(t){
 function parcel(i,name,who){
   const W=wrapOf(who), tw=W?.tw||TWINE[who%5], k=W?.k||["#c8925a","#cf9c62","#bd874f"][who%3], L=wrapName(name), fs=Math.min(12.5,72/(Math.max(1,...L.map(x=>x.length))*.56)).toFixed(1);
   const lab=(y,s,fill)=>L.map((t,n)=>`<text x="0" y="${y+(n-(L.length-1)/2)*s*1.02+s*.35}" font-size="${s}" fill="${fill}">${t}</text>`).join("");
-  const front=P("M-43 -44L43 -44L42 0L-42 0Z",slope(k));
+  const ink=`stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"`, front=P("M-43 -44L43 -44L42 0L-42 0Z",slope(k),ink);
   return E(0,1,52,8,"url(#shadow)")+
-  `<g class="shut">${front}<g class="leak">${E(0,-50,50,24,"url(#glow)")}</g><g class="lid2">${P("M-43 -44L43 -44L35 -60L-35 -60Z",slope(lite(k,.2)))}${S("M-43 -44L43 -44",lite(k,.45),1.2)}${P("M-7 -60L7 -60L8.500 -44L-8.500 -44Z","#ecd2a4",'opacity=".75"')}</g>${W?.d||""}`+
+  `<g class="shut">${front}<g class="leak">${E(0,-50,50,24,"url(#glow)")}</g><g class="lid2">${P("M-43 -44L43 -44L35 -60L-35 -60Z",slope(lite(k,.2)),ink)}${P("M-7 -60L7 -60L8.500 -44L-8.500 -44Z","#ecd2a4",'opacity=".75"')}</g>${W?.d||""}`+
     '<g class="twine">'+S("M-42.500 -22L42.500 -22M0 -44L0 0M0 -60L0 -44",tw,2.4)+S("M-42.500 -21L42.500 -21","#fff",.8,'opacity=".5" stroke-dasharray="3 3"')+
     S("M0 -52C-12 -64 -19 -54 0 -52C12 -64 19 -54 0 -52M0 -52L-9 -46M0 -52L9 -46",tw,2.6)+"</g>"+
-    `<g transform="rotate(${[-1.6,1.2,-.7,1.8][who%4]} 0 -20)"><rect x="-38" y="-35" width="76" height="31" rx="2" fill="#4a2c12" opacity=".25" transform="translate(1 2)"/><rect x="-38" y="-35" width="76" height="31" rx="2" fill="#fff6e2"/><rect x="-36" y="-33" width="72" height="27" rx="1" fill="none" stroke="${tw}" stroke-width="1" stroke-dasharray="4 2.500"/>${lab(-19.5,Number(fs),"#2b1d12")}</g>`+
-    `<g class="pnum">${C(-34,-49,9.5,ball("#d9442c"))}${C(-34,-49,7.4,"none",'stroke="#ffe9c9" stroke-width=".9"')}<text x="-34" y="-45" font-size="11.5" fill="#fff6e2">${i+1}</text></g>`+
+    `<g transform="rotate(${[-1.6,1.2,-.7,1.8][who%4]} 0 -20)"><rect x="-38" y="-35" width="76" height="31" rx="2" fill="#4a2c12" opacity=".25" transform="translate(1 2)"/><rect x="-38" y="-35" width="76" height="31" rx="2" fill="#fff6e2" stroke="${INK}" stroke-width="1.8"/><rect x="-36" y="-33" width="72" height="27" rx="1" fill="none" stroke="${tw}" stroke-width="1" stroke-dasharray="4 2.500"/>${lab(-19.5,Number(fs),"#2b1d12")}</g>`+
+    `<g class="pnum">${C(-34,-49,9.5,"#e2452e",`stroke="${INK}" stroke-width="2"`)}${C(-34,-49,7.4,"none",'stroke="#ffe9c9" stroke-width=".9"')}<text x="-34" y="-45" font-size="11.5" fill="#fff6e2">${i+1}</text></g>`+
     `<g class="peek"><rect x="4" y="-66" width="44" height="14" rx="3" fill="#1d6a52"/><text class="pt" x="26" y="-55.500" font-size="9.500" fill="#fff6e2"></text></g></g>`+
-  `<g class="opened">${P("M-36 -58L36 -58L43 -42L-43 -42Z",dark(k,.62))}`+
+  `<g class="opened">${P("M-36 -58L36 -58L43 -42L-43 -42Z",dark(k,.62),ink)}`+
     `<g class="gold" transform="translate(0 -14) scale(1 .7)">${E(0,-56,46,26,"url(#glow)")}${[-20,-7,7,20].map((x,n)=>`<g transform="translate(${x} -46) rotate(${(n-1.5)*13})"><rect x="-9" y="-27" width="18" height="30" rx="1.500" fill="${n%2?"#8fc58c":"#6fae7a"}" stroke="#3d7a50" stroke-width="1"/><circle cx="0" cy="-15" r="4.500" fill="#dff0cf"/></g>`).join("")}${[-27,-13,0,14,27].map(x=>E(x,-45,8,4.500,ball("#f4c531"),'stroke="#a87812" stroke-width=".8"')).join("")}</g>`+
     `<g class="dust">${E(-8,-47,8,3.6,ball("#b9774a"),'stroke="#6b3d1f" stroke-width=".8"')}${S("M14 -58C16 -66 24 -66 22 -72","#e8dcc4",1.2,'stroke-dasharray="1.500 2.500"')}${P("M24 -75C19 -81 14 -76 22 -73ZM24 -75C29 -81 34 -76 26 -73Z","#d9cdb8")}</g>`+
-    P("M-43 -44L-55 -34L-47 -30L-36 -44Z",slope(lite(k,.12)))+P("M43 -44L55 -34L47 -30L36 -44Z",slope(dark(k,.1)))+front+
-    `<rect class="tagbg" x="-41" y="-41" width="82" height="24" rx="3"/><text class="amt" x="0" y="-23" font-size="17"></text>${`<text x="0" y="-5.500" font-size="${Math.min(10.5,78/((name.length||1)*.55)).toFixed(1)}" fill="#fff6e2">${name}</text>`}</g>`;
+    P("M-43 -44L-55 -34L-47 -30L-36 -44Z",slope(lite(k,.12)),ink)+P("M43 -44L55 -34L47 -30L36 -44Z",slope(dark(k,.1)),ink)+front+
+    `<rect class="tagbg" x="-41" y="-41" width="82" height="24" rx="3" stroke="${INK}" stroke-width="2"/><text class="amt" x="0" y="-23" font-size="17"></text>${`<text x="0" y="-5.500" font-size="${Math.min(10.5,78/((name.length||1)*.55)).toFixed(1)}" fill="#fff6e2">${name}</text>`}</g>`;
 }
 
 /* ===== Stanza e tavola ===== */
@@ -199,16 +201,16 @@ function table(L,wide){
   for(let k=0;k<ny;k+=2) rows+=cell(0,k/ny,1,Math.min(1,(k+1)/ny));
   const all=cell(0,0,1,1), [ca,cb,cp,cm]=clothOf(); let motif="";
   if(cp==="motif"){ const nu=wide?13:7, nv=wide?9:14; for(let k=0;k<nv;k++) for(let i=0;i<nu;i++){ const v=(k+.5)/nv, [x,y]=pt((i+(k%2?.75:.25))/nu,v).split(" "); motif+=cm(+x,+y,(wide?.72:.6)+v*.45); } motif=`<g opacity=".85">${motif}</g>`; }
-  let s=`<path d="${all}" fill="#1c0b0b" opacity=".45" transform="translate(0 9)" stroke="#1c0b0b" stroke-width="14"/>`+P(all,ca)+(cp==="motif"?motif:P(cols,cb,'opacity=".52"')+(cp==="check"?P(rows,cb,'opacity=".52"'):""))+P(all,"url(#cloth)")+S(`M${pt(0,1)}L${pt(0,0)}L${pt(1,0)}L${pt(1,1)}`,"#fff8ea",5)+S(`M${pt(0,1)}L${pt(0,0)}L${pt(1,0)}L${pt(1,1)}`,"#d9b98a",2,'stroke-dasharray="1 6"');
+  let s=`<path d="${all}" fill="${INK}" opacity=".3" transform="translate(0 12)" stroke="${INK}" stroke-width="26" stroke-linejoin="round"/><path d="${all}" fill="#b8743c" stroke="${INK}" stroke-width="${wide?24:17}" stroke-linejoin="round"/><path d="${all}" fill="none" stroke="#c98548" stroke-width="${wide?17:11}" stroke-linejoin="round"/><path d="${all}" fill="none" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`+P(all,ca)+(cp==="motif"?motif:P(cols,cb,'opacity=".52"')+(cp==="check"?P(rows,cb,'opacity=".52"'):""))+P(all,"url(#cloth)")+S(`M${pt(0,1)}L${pt(0,0)}L${pt(1,0)}L${pt(1,1)}`,"#fff8ea",5)+S(`M${pt(0,1)}L${pt(0,0)}L${pt(1,0)}L${pt(1,1)}`,"#d9b98a",2,'stroke-dasharray="1 6"');
   if(wide){
-    s+=`<g class="props">`;
-    s+=`<g transform="translate(318 676)">${E(4,0,30,7,"url(#shadow)")}${P("M-20 -10C-20 -40 -7 -46 -6 -66L-6 -84L6 -84L6 -66C7 -46 20 -40 20 -10C20 2 -20 2 -20 -10Z",ball("#3f6b3a"))}${P("M-20.500 -12C-21 -32 -15 -36 -11 -42C-4 -38 4 -38 11 -42C15 -36 21 -32 20.500 -12C20 3 -20 3 -20.500 -12Z",ball("#d9ab5c"))}${S("M-18 -24C-6 -19 6 -19 18 -24M-20 -13C-6 -8 6 -8 20 -13M-8 -39L-10 0M8 -39L10 0","#a87b35",1.3)}<rect x="-6.500" y="-88" width="13" height="9" rx="2" fill="#8a2433"/></g>`;
-    s+=`<g transform="translate(378 682)">${E(0,0,18,5,"url(#shadow)")}${S("M0 -2L0 -20","#e9f1ef",3)}${E(0,-2,11,3,"#e9f1ef",'opacity=".8"')}${P("M-12 -46C-14 -26 -8 -20 0 -20C8 -20 14 -26 12 -46Z","#fff",'opacity=".35"')}${P("M-12.500 -37C-12 -26 -7 -21 0 -21C7 -21 12 -26 12.500 -37C6 -34 -6 -34 -12.500 -37Z",ball("#8a1f33"))}</g>`;
-    s+=`<g transform="translate(700 678)">${E(0,2,56,9,"url(#shadow)")}${E(-18,-30,24,13,ball("#d2924a"),'transform="rotate(-16 -18 -30)"')}${E(18,-31,25,13,ball("#c47f38"),'transform="rotate(14 18 -31)"')}${S("M-30 -34l6 8M-19 -38l6 8M8 -38l5 9M20 -37l5 9","#f3cf96",2.6)}${P("M-46 -26C-20 -18 20 -18 46 -26L36 0C16 5 -16 5 -36 0Z",slope("#a8703a"))}${seq(8,i=>S(`M${-38+i*11} -22L${-31+i*9} 1`,"#7d4f24",1.4))}${S("M-42 -14C-16 -7 16 -7 42 -14","#d29a5c",2)}</g>`;
-    s+="</g>";
+    let q="";
+    q+=`<g transform="translate(318 676)">${E(4,0,30,7,"url(#shadow)")}${P("M-20 -10C-20 -40 -7 -46 -6 -66L-6 -84L6 -84L6 -66C7 -46 20 -40 20 -10C20 2 -20 2 -20 -10Z",ball("#3f6b3a"))}${P("M-20.500 -12C-21 -32 -15 -36 -11 -42C-4 -38 4 -38 11 -42C15 -36 21 -32 20.500 -12C20 3 -20 3 -20.500 -12Z",ball("#d9ab5c"))}${S("M-18 -24C-6 -19 6 -19 18 -24M-20 -13C-6 -8 6 -8 20 -13M-8 -39L-10 0M8 -39L10 0","#a87b35",1.3)}<rect x="-6.500" y="-88" width="13" height="9" rx="2" fill="#8a2433"/></g>`;
+    q+=`<g transform="translate(378 682)">${E(0,0,18,5,"url(#shadow)")}${S("M0 -2L0 -20","#e9f1ef",3)}${E(0,-2,11,3,"#e9f1ef",'opacity=".8"')}${P("M-12 -46C-14 -26 -8 -20 0 -20C8 -20 14 -26 12 -46Z","#fff",'opacity=".35"')}${P("M-12.500 -37C-12 -26 -7 -21 0 -21C7 -21 12 -26 12.500 -37C6 -34 -6 -34 -12.500 -37Z",ball("#8a1f33"))}</g>`;
+    q+=`<g transform="translate(700 678)">${E(0,2,56,9,"url(#shadow)")}${E(-18,-30,24,13,ball("#d2924a"),'transform="rotate(-16 -18 -30)"')}${E(18,-31,25,13,ball("#c47f38"),'transform="rotate(14 18 -31)"')}${S("M-30 -34l6 8M-19 -38l6 8M8 -38l5 9M20 -37l5 9","#f3cf96",2.6)}${P("M-46 -26C-20 -18 20 -18 46 -26L36 0C16 5 -16 5 -36 0Z",slope("#a8703a"))}${seq(8,i=>S(`M${-38+i*11} -22L${-31+i*9} 1`,"#7d4f24",1.4))}${S("M-42 -14C-16 -7 16 -7 42 -14","#d29a5c",2)}</g>`;
+    s+=`<g class="props">${inked(q)}</g>`;
   }
   const [mx,my,ms]=L.mine;
-  return s+`<g transform="translate(${mx} ${my}) scale(${ms})"><g class="place">${E(0,-3,60,13,"#fff8ea",'stroke="#d9a63a" stroke-width="2.500"')}${E(0,-3,46,9,"none",'stroke="#d9a63a" stroke-width="1" stroke-dasharray="3 3"')}</g></g>`;
+  return s+`<g transform="translate(${mx} ${my}) scale(${ms})"><g class="place">${E(0,-3,60,13,"#fff8ea",`stroke="${INK}" stroke-width="3"`)}${E(0,-3,46,9,"none",'stroke="#d9a63a" stroke-width="1" stroke-dasharray="3 3"')}</g></g>`;
 }
 const FIXED=`<linearGradient id="sideShade" x1="0" x2="1"><stop offset=".55" stop-color="#2a0d18" stop-opacity="0"/><stop offset="1" stop-color="#2a0d18" stop-opacity=".34"/></linearGradient>
 <radialGradient id="shadow"><stop offset=".3" stop-color="#2a0d10" stop-opacity=".55"/><stop offset="1" stop-color="#2a0d10" stop-opacity="0"/></radialGradient>

@@ -1,6 +1,5 @@
 /* ===== La trattoria: la storia che va avanti di partita in partita =====
    Ogni partita è un giorno. Le vincite pagano i lavori, i lavori portano clienti, i clienti portano l'incasso. */
-const INK="#43261a"; // contorno da cartone
 const NONNA={n:"Nonna Assunta",f:1,skin:"#dca47e",hair:"#efebe3",style:"bun",glasses:"round",gcol:"#8a5a2c",wear:"apron",top:"#2f6f6a",old:1,nose:1.15,brow:"#cfc8bd",lips:"#b8605a",w:27};
 const GENTE={
   ettore:{n:"Ettore, pompe funebri",skin:"#e8d3bd",hair:"#1c1a20",style:"slick",glasses:"round",gcol:"#1c1c24",wear:"suit",top:"#1f1d26",tie:"#1c1c24",pocket:"#fff2d8",nose:1.15},
