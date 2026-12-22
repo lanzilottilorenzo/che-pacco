@@ -1,7 +1,7 @@
 /* ===== Il carattere dei parenti: sempre lo stesso, si scopre giocando ===== */
 const TRAIT={
-  vero:["Dice la verità","Se ti parla del suo pacco, quasi sempre puoi fidarti."], bugia:["Racconta bugie","Se ti parla del suo pacco, di solito è il contrario."],
-  rosa:["Vede tutto rosa","Dice sempre che il suo pacco è basso. Lo spera."], dramma:["Fa tragedie","Dice sempre che dentro c'è una fortuna e che la perderai."], nuvole:["Ha la testa altrove","Parla a caso: non sa neanche lui cosa ha portato."],
+  vero:["Di solito dice la verità","Se ti parla del suo pacco, in genere puoi fidarti. Ma a volte sbaglia."], bugia:["Tende a mentire","Se ti parla del suo pacco, in genere è il contrario. Ma a volte dice il vero."],
+  rosa:["Vede tutto rosa","Dice quasi sempre che il suo pacco è basso. Lo spera."], dramma:["Fa tragedie","Dice quasi sempre che dentro c'è una fortuna e che la perderai."], nuvole:["Ha la testa altrove","Parla a caso: non sa neanche lui cosa ha portato."],
   iella:["Porta iella","Quando apri il suo pacco, a volte un premio alto si dimezza."], fortuna:["Porta fortuna","Quando apri il suo pacco, a volte un premio basso cresce."],
   spia:["Fa la spia allo zio","Quando apri il suo pacco, lo zio può chiamare subito."], permaloso:["Si offende facilmente",""]
 };
@@ -13,20 +13,24 @@ function learn(w,n=1){ const k=known_(), old=k[w]||0; if(old>=2) return; k[w]=ol
 const TELL={
   basso:["Il mio è basso, giuro.","Apri il mio, sono spiccioli.","Nel mio non c'è niente, fidati.","Il mio puoi aprirlo tranquillo."],
   alto:["Il mio non toccarlo, è alto.","Nel mio ci sono tanti soldi.","Se apri il mio, piangi.","Lascia stare il mio, dammi retta."],
+  sincero:["Per una volta era vero!","Ogni tanto la verità mi scappa.","Non ci credevi, eh?"], svista:["Stavolta ho sbagliato io.","Giuro, ci credevo.","Mi avevano detto un'altra cosa."],
   giusto:["Te l'avevo detto!","Io non dico bugie.","Visto? Fidati di me."], sbagliato:["Ehm. Scherzavo.","Ah, era quello? Che strano.","Mi sarò confuso.","Oh. Colpa dello spago."]
 };
 let lastTeller=-1;
+/* Quanto è sincero oggi: conta il carattere, ma cambia a ogni partita e ogni tanto qualcuno si comporta al contrario */
+const TALKERS=["vero","bugia","rosa","dramma","nuvole"];
+const honesty=w=>(G.honest??={})[w]??=(n=>{ const odd=chance(.12); return n==="vero"?(odd?U(.3,.45):U(.72,.95)):n==="bugia"?(odd?U(.65,.85):U(.12,.36)):n==="rosa"||n==="dramma"?U(.72,.92):n==="nuvole"?.5:U(.35,.8); })(NATURE[w]);
 function whisper(){
-  const c=others().filter(i=>!G.boxes[i].told&&!G.boxes[i].peek&&["vero","bugia","rosa","dramma","nuvole"].includes(NATURE[G.boxes[i].who])&&G.boxes[i].who!==lastTeller); if(!c.length||!chance(.55)) return banter();
-  const i=pick(c), b=G.boxes[i], n=NATURE[b.who], low=b.prize.mystery?chance(.5):b.prize.side==="low"; lastTeller=b.who;
-  const says=n==="rosa"?true:n==="dramma"?false:n==="nuvole"?chance(.5):chance(n==="vero"?.9:.14)?low:!low;
+  const c=others().filter(i=>!G.boxes[i].told&&!G.boxes[i].peek&&G.boxes[i].who!==lastTeller); if(!c.length||!chance(.55)) return banter();
+  const i=weighted(c.map(i=>[i,TALKERS.includes(NATURE[G.boxes[i].who])?3:1])), b=G.boxes[i], n=NATURE[b.who], h=honesty(b.who), low=b.prize.mystery?chance(.5):b.prize.side==="low"; lastTeller=b.who;
+  const says=n==="rosa"?chance(h):n==="dramma"?!chance(h):chance(h)?low:!low;
   b.told=says?"basso":"alto"; draw(); mood(i,"x-m",3200); bubble(i,accent(b.who,pick(TELL[b.told])),3600);
 }
 // Dopo l'apertura: chi aveva parlato viene smascherato, e scattano gli effetti del carattere
 async function afterOpen(i){
   const b=G.boxes[i], w=b.who, n=NATURE[w], p=b.prize;
   if(!p.mystery){ if(!G.opened&&p.value>=G.topHigh) G.log.push("decesso"); G.hiRun=p.side==="high"?(G.hiRun||0)+1:0; if(G.hiRun>=5) G.log.push("strage"); } G.opened=(G.opened||0)+1;
-  if(b.told&&!p.mystery){ const ok=(b.told==="basso")===(p.side==="low"); learn(w); bubble(i,pick(TELL[ok?"giusto":"sbagliato"]),2000); }
+  if(b.told&&!p.mystery){ const ok=(b.told==="basso")===(p.side==="low"); if(TALKERS.includes(n)) learn(w); bubble(i,pick(TELL[ok?(n==="bugia"?"sincero":"giusto"):n==="vero"?"svista":"sbagliato"]),2000); }
   for(const j of others()){ const o=G.boxes[j]; if(NATURE[o.who]==="permaloso"&&RIVAL[o.who]===w&&!o.sulk&&chance(.75)){ o.sulk=true; learn(o.who,2); mood(j,"x-a",3000); bubble(j,`Prima ${KIN[w].n}? Il mio adesso non lo apri.`,3000); draw(); await sleep(1900); } }
   if((n==="iella"||n==="fortuna")&&!G["did"+w]&&chance(.5)){
     const c=closed().filter(b=>!b.prize.mystery&&(n==="iella"?b.prize.side==="high"&&b.prize.value>=10000:b.prize.side==="low"&&b.prize.value<1000)); if(!c.length) return;

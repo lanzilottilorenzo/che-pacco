@@ -89,6 +89,15 @@ const EXTRA={
 
 /* ===== Un personaggio: la testa è centrata in (0,0) ===== */
 let uid=0;
+/* Bocche per parlare: chiusa, socchiusa, larga, aperta, tonda. Con i baffi grandi stanno un po' più in basso. */
+function mouths(o,sk){
+  const lip=o.f?(o.lips||"#b93a3f"):dark(sk,.45), st=`stroke="${lip}" stroke-width="${o.f?2.4:1.5}" stroke-linejoin="round"`, IN="#5a141b", T="#fffaf0", low=["thick","curl"].includes(o.must);
+  return `<g${low?' transform="translate(0 4.6) scale(1 .85)"':""}><g class="vb">${S("M-7.500 21.800C-3 23.200 3 23.200 7.500 21.800",o.f?lip:dark(sk,.62),o.f?3.4:2.4)}</g>`+
+  `<g class="vc">${P("M-7 21C-3.500 19.600 3.500 19.600 7 21C4.500 25 -4.500 25 -7 21Z",IN,st)}${P("M-5 20.900C-2 20.200 2 20.200 5 20.900L4.200 22C2 22.400 -2 22.400 -4.200 22Z",T)}</g>`+
+  `<g class="ve">${P("M-9.500 20.300C-5 18.600 5 18.600 9.500 20.300C7 27 -7 27 -9.500 20.300Z",IN,st)}${P("M-7.500 20.500C-4 19.500 4 19.500 7.500 20.500L6.400 22.400C3 23.100 -3 23.100 -6.400 22.400Z",T)}</g>`+
+  `<g class="va">${P("M-8 19.800C-4.500 18 4.500 18 8 19.800C9.200 24 6 30 0 30C-6 30 -9.200 24 -8 19.800Z",IN,st)}${P("M-6.300 20C-3.500 19.100 3.500 19.100 6.300 20L5.700 21.900C3 22.600 -3 22.600 -5.700 21.900Z",T)}${E(0,27.2,4.3,2,"#e2656b")}</g>`+
+  `<g class="vo">${E(0,23.6,4.6,5,IN,st)}${E(0,26.7,2.5,1.2,"#c9525a")}</g></g>`;
+}
 function person(o){
   const w=o.w||26, h=o.h||31, j=o.j??.74, sk=o.skin, id="clip"+(uid++), ln=dark(sk,.5), bw=o.bw||(o.f?42:47), brow=o.brow||dark(o.hair,.25);
   const head=`M${-w} -5C${-w} ${-h*1.32} ${w} ${-h*1.32} ${w} -5C${w} 13 ${w*j} ${h} 0 ${h}C${-w*j} ${h} ${-w} 13 ${-w} -5Z`;
@@ -97,7 +106,7 @@ function person(o){
   const eye=s=>E(s*10.5,-1,6,o.f?5.9:5.3,"#fffdf6")+C(s*10.5+.6,-.4,3.7,o.eye||"#5a3620")+C(s*10.5+.6,-.4,2,"#160a08")+C(s*10.5-.7,-2,1.2,"#fff")+S(`M${s*10.5-6.500} -2.500C${s*10.5-4} -8.500 ${s*10.5+4} -8.500 ${s*10.5+6.500} -2.500`,ln,o.f?2.4:1.7)+(o.f?S(`M${s*16.500} -4L${s*19.500} -7`,ln,1.7):"");
   return `<clipPath id="${id}"><path d="${body}"/></clipPath>`+
   `<g class="arms">${both(s=>S(`M${s*(bw-9)} 70L${s*(bw+7)} 40L${s*(bw+1)} 8`,dark(o.top,.12),14)+C(s*(bw+1),0,8,skinG(sk))+S(`M${s*(bw+1)-4} -4l-3 -6M${s*(bw+1)} -5l0 -7M${s*(bw+1)+4} -4l3 -6`,sk,3.6))}</g>`+
-  `<g class="bob">${hb}${P(body,slope(o.top))}<g clip-path="url(#${id})">${WEAR[o.wear](o.top,q)}${P(body,"url(#sideShade)")}</g>`+
+  `<g class="bob" data-n="${o.n||"Paco"}">${hb}${P(body,slope(o.top))}<g clip-path="url(#${id})">${WEAR[o.wear](o.top,q)}${P(body,"url(#sideShade)")}</g>`+
   P("M-10 20L-11 42C-6 49 6 49 11 42L10 20Z",slope(dark(sk,.14)))+P("M-10 27C-4 35 6 35 10 26L10 34C5 41 -5 41 -10 35Z",dark(sk,.45),'opacity=".45"')+EXTRA[o.extra||"none"]()+
   both(s=>E(s*w,2,5.5,8,skinG(sk))+S(`M${s*w} -2C${s*(w+3)} 0 ${s*(w+2)} 4 ${s*w} 6`,ln,1.1,'opacity=".6"')+(o.ring?C(s*(w+1),13,o.ring,"none",'stroke="#f0bd3a" stroke-width="2.2"'):""))+
   P(head,skinG(sk))+P(head,"url(#sideShade)")+both(s=>E(s*15,11,7,4.6,"#e2473a",`opacity="${o.f?.3:.2}"`))+
@@ -110,7 +119,7 @@ function person(o){
   `<g class="m0">${o.f?P("M-9 19.500C-3 19 3 19 9 19.500C4 27 -4 27 -9 19.500Z",o.lips||"#b93a3f")+S("M-9.500 19C-4 22.500 4 22.500 9.500 19",dark("#b93a3f",.4),1):S("M-9.500 19.500C-4 26 4.500 26 10 19",dark(sk,.62),2.3)}</g>`+
   `<g class="mh">${P("M-11 18C-4 20 4 20 11 18C10 30 -10 30 -11 18Z","#6d1a20",`stroke="${ln}" stroke-width="1"`)}${P("M-9.500 19.500C-4 21 4 21 9.500 19.500L9 22.500C4 24 -4 24 -9 22.500Z","#fffaf0")}${E(0,26,5,2.2,"#e2656b")}</g>`+
   `<g class="ms">${S("M-7 25C-3 20 3 20 7 25",dark(sk,.62),2.4)}</g><g class="mm">${S("M-7 22C0 25 6 23 11 17",dark(sk,.62),2.4)}</g>`+
-  MUST[o.must||"none"](o.hair)+"</g>"+hf+`<g class="face">`+
+  mouths(o,sk)+MUST[o.must||"none"](o.hair)+"</g>"+hf+`<g class="face">`+
   (o.glasses?both(s=>`<rect x="${s*11-8.5}" y="-8" width="17" height="15" rx="${o.glasses==="round"?7.5:4}" fill="#cfe6ea" fill-opacity=".22" stroke="${o.gcol||"#3a2418"}" stroke-width="2"/>`+S(`M${s*11-4} 2l5 -6`,"#fff",1.3,'opacity=".7"'))+S("M-2.500 -2C-1 -3.500 1 -3.500 2.500 -2",o.gcol||"#3a2418",2):"")+"</g>"+
   hatOf(o,w,h)+overOf(o)+`</g>`;
 }

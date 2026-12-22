@@ -169,7 +169,7 @@ function toast(t){ const d=el("div","toast"); d.textContent=t; $("toasts").appen
 /* ===== Menu ===== */
 const portrait=(o,cls="")=>`<svg class="${cls}" viewBox="-54 -72 112 140" aria-hidden="true">${person(o)}</svg>`;
 function menu(view="home"){
-  gameId++; THEME=null; timerStop(); onPick=null; onHelp=null; closeMini(); $("mBody").className=""; $("spot").hidden=true; $("film").hidden=true; document.querySelectorAll(".conf").forEach(x=>x.remove()); G&&(G.result??=-1);
+  gameId++; hushAll(); $("scene").classList.remove("dark_"); THEME=null; timerStop(); onPick=null; onHelp=null; closeMini(); $("mBody").className=""; $("spot").hidden=true; $("film").hidden=true; document.querySelectorAll(".conf").forEach(x=>x.remove()); G&&(G.result??=-1);
   const m=$("menu"), v=$("view"); m.hidden=false; document.body.classList.add("inmenu"); m.scrollTop=0; const back=`<button class="mini" data-go="home">Indietro</button>`;
   if(view==="home"){
     const st=levelStars().reduce((a,b)=>a+b,0), day=store.get("day",{}), info={festa:"Da provare per prima",scalata:`${st} stelle su 36`,giorno:day.date===today()?(day.won===null?"Abbandonata, torna domani":`Fatta: ${eur(day.won)}`):"Oggi non l'hai ancora giocata",lampo:"Partita veloce",classica:"Come in origine",duello:"Sullo stesso computer",tema:"Tre pranzi speciali",amici:"Sullo stesso schermo"};
@@ -179,7 +179,7 @@ function menu(view="home"){
   if(view==="scalata"){ const s=levelStars();
     v.innerHTML=`<div class="top">${back}<h2>Scalata</h2></div><div class="levels">${LEVELS.map((l,i)=>{ const open=i===0||s[i-1]>0; return `<button class="level" data-level="${i}" ${open?"":"disabled"}><i>${i+1}</i><b>${l.t}</b><span>${open?l.d:"Supera il pranzo precedente"}</span><em>${starText(s[i])}</em></button>`; }).join("")}</div>`; }
   if(view==="album"){ const have=collected();
-    v.innerHTML=`<div class="top">${back}<h2>Famiglia e piatti</h2><p>Ogni pacco aperto aggiunge un piatto. Giocando scopri anche il carattere di ciascuno.</p></div><div class="album">${KIN.map((k,i)=>`<div class="${DISHES[i].every(d=>have.has(d))?"full":""}">${portrait(k)}<p><b>${k.n}</b>${(known_()[i]||0)>=2?`<i title="${natureText(i)}">${TRAIT[NATURE[i]][0]}</i><small>${natureText(i)}</small>`:`<i class="no">Carattere da scoprire</i>`}${DISHES[i].map(d=>have.has(d)?`<span>${d}</span>`:`<span class="no">???</span>`).join("")}</p></div>`).join("")}</div>`; }
+    v.innerHTML=`<div class="top">${back}<h2>Famiglia e piatti</h2><p>Ogni pacco aperto aggiunge un piatto. Giocando scopri anche il carattere di ciascuno, e i suoi segreti: ${nSegreti()} su 60.</p></div><div class="paco">${portrait(PACO)}<p><b>Zio Paco</b><span>${pacoSays()}</span><small>${(p=>`Affari fatti: ${p.deals}. L'hai fregato: ${p.fooled}. Ti ha fregato: ${p.robbed}.`)(PM())}</small></p>${store.get("verita",0)?`<button class="mini" data-story="-1">La verità sul nonno</button>`:""}</div><div class="album">${KIN.map((k,i)=>`<div class="${DISHES[i].every(d=>have.has(d))?"full":""}">${portrait(k)}<p><b>${k.n}</b>${(known_()[i]||0)>=2?`<i title="${natureText(i)}">${TRAIT[NATURE[i]][0]}</i><small>${natureText(i)}</small>`:`<i class="no">Carattere da scoprire</i>`}${DISHES[i].map(d=>have.has(d)?`<span>${d}</span>`:`<span class="no">???</span>`).join("")}${(n=>n?`<button class="sec" data-story="${i}">Segreto: ${n} di 3</button>`:"")(segreti()[i])}</p></div>`).join("")}</div>`; }
   if(view==="trophies"){ const have=store.get("trophies",[]);
     v.innerHTML=`<div class="top">${back}<h2>Trofei</h2></div><div class="levels">${TROPHIES.map(([n,d],i)=>`<div class="level ${have.includes(i)?"":"off"}"><i>${have.includes(i)?"★":"☆"}</i><b>${n}</b><span>${d}</span></div>`).join("")}</div>`; }
   if(view==="shop"){ shopSel=null; shopView(v,back); }
@@ -193,6 +193,7 @@ function menu(view="home"){
   syncDefs();
 }
 $("menu").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.story) return openStory(+b.dataset.story);
   if(b.dataset.tab||b.dataset.item||b.dataset.act) return shopClick(b);
   if(b.dataset.theme){ const t=THEMES[b.dataset.theme]; play({id:"tema",theme:t.id,name:t.name,sfide:.14,maxSfide:1,coin:1}); return; }
   if(b.dataset.go) menu(b.dataset.go); else if(b.dataset.films){ films=!films; store.set("films",films); b.textContent="Filmati: "+(films?"sì":"no"); } else if(b.dataset.help) $("help").showModal(); else if(b.dataset.level) play(levelMode(+b.dataset.level));

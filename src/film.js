@@ -20,26 +20,26 @@ const RITMI=["suspense","normale","veloce"];
 const dramatic=()=>!!speed&&!G.mode.timer&&ritmo<2;
 const heart=(g=1)=>{ tone(58,0,.16,"sine",.32*g); tone(48,.17,.2,"sine",.24*g); };
 
-/* ===== Apertura al centro della scena ===== */
+/* ===== Apertura al centro della scena: un clic scioglie lo spago, il secondo apre ===== */
+let onSpot=null, spotTaps=0;
+$("spot").onclick=()=>{ if(onSpot){ const r=onSpot; onSpot=null; r(); } else spotTaps++; };
+document.addEventListener("keydown",e=>{ if(!$("spot").hidden&&(e.key==="Enter"||e.key===" ")&&!e.repeat&&!document.querySelector("dialog[open]")){ e.preventDefault(); $("spot").onclick(); } });
+const spotTap=ms=>guard(new Promise(r=>{ if(spotTaps>0){ spotTaps=0; return r(); } const t=ms&&setTimeout(()=>{ onSpot=null; r(); },ms); onSpot=()=>{ clearTimeout(t); r(); }; }));
 async function spotlight(i,commit,mine){
-  const b=G.boxes[i], kin=KIN[b.who], left=closed().length, tier=mine?3:left>12?0:left>6?1:2, f=ritmo?.55:1, w=(...v)=>sleep(v[tier]*f/ (RIT[ritmo]||1));
-  const box=$("spot");
-  $("spotArt").innerHTML=`<g transform="translate(260 104) scale(1.12)"><g class="who">${person(kin)}</g></g><g transform="translate(62 262) scale(1)"><g class="pal">${person(NANDO)}</g></g><g transform="translate(260 334) scale(2.15)"><g class="pk big"><g class="in">${parcel(i,b.name,b.who)}</g></g></g>`;
+  const b=G.boxes[i], kin=KIN[b.who], left=closed().length, tier=mine?3:left>12?0:left>6?1:2, id=gameId, w=ms=>guard(new Promise(r=>setTimeout(r,ms*speed)));
+  const box=$("spot"), hint=t=>$("spotHint").textContent=t;
+  $("spotArt").innerHTML=`<g transform="translate(260 104) scale(1.12)"><g class="who">${person(kin)}</g></g><g transform="translate(62 262) scale(1)"><g class="pal">${person(NANDO)}</g></g><g transform="translate(260 334) scale(2.15)"><g class="pk big"><g class="in">${parcel(i,b.name,b.pw??b.who)}</g></g></g>`;
   syncDefs(); const q=s=>$("spotArt").querySelector(s), pk=q(".pk"), who=q(".who"), pal=q(".pal"), amt=q(".amt"), cls=(...c)=>pk.setAttribute("class","pk big "+c.join(" "));
-  const say=t=>{ $("spotSay").textContent=t; $("spotSay").classList.toggle("on",!!t); };
-  $("spotText").textContent=mine?`${b.name}, il tuo pacco`:`${kin.n} apre ${b.name}`; say(""); box.className=""; box.hidden=false; sfx.tap();
-  await w(700,750,850,1000); say(palBefore(tier)); if(chance(.5)) who.setAttribute("class","who x-m");
-  heart(); await w(1300,1500,1900,2400);
-  cls("untie"); tone(300,0,.12,"triangle",.07); tone(420,.08,.12,"triangle",.07); await w(700,750,850,950);
-  const beats=[2,3,4,6][tier]; cls("untie","tremble"); who.setAttribute("class","who");
-  for(let k=0;k<beats;k++){ heart(1+k*.12); await w(...[0,0,0,0].map(()=>Math.max(330,520-k*40))); }
-  if(chance([0,.16,.3,.5][tier])){ cls("untie","half"); tone(200,0,.3,"triangle",.09); say(line("palFake")); await w(900,900,1000,1200); cls("untie","tremble"); heart(1.4); await w(700,700,800,1000); }
-  say(""); cls("untie","half"); tone(200,0,.3,"triangle",.09); await w(500,550,600,700);
-  for(let k=0;k<[1,1,2,3][tier];k++){ heart(1.5+k*.15); await w(650,700,700,750); }
-  commit(); const hi=b.shown.hi; amt.textContent=b.shown.text; cls("open","just",hi?"hi":"lo"); 
+  const say=t=>{ $("spotSay").textContent=t; $("spotSay").classList.toggle("on",!!t); t?talk(pal,t):hush(pal); };
+  $("spotText").textContent=mine?`${b.name}, il tuo pacco`:`${kin.n} apre ${b.name}`; hush($("nando")); say(palBefore(tier)); box.className="ready"; box.hidden=false; sfx.tap(); if(chance(.5)) who.setAttribute("class","who x-m");
+  hint("Clicca per sciogliere lo spago"); onSpot=null; spotTaps=0; await w(200); spotTaps=0; await spotTap();
+  cls("untie"); tone(300,0,.12,"triangle",.07); tone(420,.08,.12,"triangle",.07); hint("Ancora un clic per aprire"); if(chance([0,.15,.3,.5][tier])) say(line("palFake")); await w(300);
+  cls("untie","tremble"); who.setAttribute("class","who"); heart(1.2); let k=0; const hb=setInterval(()=>{ if(id!==gameId||box.hidden) return clearInterval(hb); heart(1.2+Math.min(.8,++k*.1)); },[720,680,600,520][tier]);
+  await spotTap(); clearInterval(hb); hint(""); say(""); cls("untie","half"); tone(200,0,.3,"triangle",.09); await w([180,220,320,650][tier]);
+  commit(); const hi=b.shown.hi; amt.textContent=b.shown.text; cls("open","just",hi?"hi":"lo");
   const bad=mine?b.prize.value<1000:hi&&!b.prize.mystery; who.setAttribute("class","who "+(bad?"x-s":"x-h")); pal.setAttribute("class","pal "+(bad?"x-s":"x-h")); box.className=bad?"bad":"good";
   bad?sfx.high():sfx.low(); if(b.prize.mystery&&!mine) say("E questo cos'è?"); else say(mine?"":line(bad?"palBad":"palYes"));
-  await w(1500,1600,1900,2200); box.classList.add("out"); await sleep(260); box.hidden=true;
+  await w(400); spotTaps=0; await spotTap([1000,1100,1300,1900][tier]*speed); hush(pal); box.classList.add("out"); await w(200); box.hidden=true;
 }
 
 /* ===== Filmati prima della partita ===== */
@@ -109,7 +109,7 @@ function makeFilm(){
         const legs=!!n.querySelector(".hip"), P0=[{x:A.x,y:A.y,s:A.s},...pts.map(([x,f,s=A.s])=>({x,y:f===undefined?A.y:legs?f-190*s:f,s}))], seg=P0.slice(1).map((p,i)=>Math.hypot(p.x-P0[i].x,(p.y+190*p.s)-(P0[i].y+190*P0[i].s))/((p.s+P0[i].s)/2)), tot=seg.reduce((a,b)=>a+b,0), V=240*v, dur=(tot/V+.3)*1000*speed;
         g.style.transition="none"; return guard(new Promise(done=>{ const t0=performance.now(); const f=()=>{ if(F.dead) return; const u=Math.min(1,(performance.now()-t0)/dur), r=Math.min(.4,.3*1000*speed/dur), e=u<r?u*u/(2*r):u>1-r?1-r-(1-u)**2/(2*r):u-r/2, d=e/(1-r)*tot; let k=0, q=d; while(k<seg.length-1&&q>seg[k]){ q-=seg[k]; k++; } const a=P0[k], b=P0[k+1], w=seg[k]?Math.min(1,q/seg[k]):1; A.s=a.s+(b.s-a.s)*w; A.x=a.x+(b.x-a.x)*w; A.y=a.y+(b.y-a.y)*w; A.put(); if(F.who===A) A.tip(); const amp=Math.min(1,u/r,(1-u)/r); pose(n,d/128,amp*amp*(3-2*amp),b.x>=a.x?1:-1); u<1?(document.hidden?setTimeout(f,30):requestAnimationFrame(f)):done(); }; f(); })); },
       mood(m){ n.classList.remove("x-h","x-s","x-m","x-a"); if(m) n.classList.add(m); }, cls(c,on=true){ n.classList.toggle(c,on); },
-      say(t,ms=clamp(650+t.length*42,1000,1900)){ const b=$("fBub"); n.classList.add("talk"); b.textContent=t; F.who=A; A.tip(); b.classList.add("on"); clearTimeout(F.bt); const tk=A.tk=(A.tk||0)+1, id=F.bid=(F.bid||0)+1; return F.wait(ms).then(()=>{ if(A.tk===tk) n.classList.remove("talk"); if(F.bid===id){ b.classList.remove("on"); F.who=null; } }); }, tip(){ const b=$("fBub"), hw=b.offsetWidth/2/b.parentElement.clientWidth*100+1; b.style.left=clamp(A.x/FW*100,hw,100-hw)+"%"; b.style.setProperty("--tip",clamp(50+(A.x/FW*100-clamp(A.x/FW*100,hw,100-hw))/(hw*2)*100,10,90)+"%"); b.style.top=clamp((A.y-52*A.s)/FH*100,14,90)+"%"; }, rm(){ g.remove(); } };
+      say(t,ms=clamp(700+t.length*48,1000,2300),e=n){ const b=$("fBub"); e.classList.add("talk"); talk(e,t,ms); b.textContent=t; F.who=A; A.tip(); b.classList.add("on"); clearTimeout(F.bt); const tk=A.tk=(A.tk||0)+1, id=F.bid=(F.bid||0)+1; return F.wait(ms).then(()=>{ if(A.tk===tk||e!==n) e.classList.remove("talk"); if(F.bid===id){ b.classList.remove("on"); F.who=null; } }); }, tip(){ const b=$("fBub"), hw=b.offsetWidth/2/b.parentElement.clientWidth*100+1; b.style.left=clamp(A.x/FW*100,hw,100-hw)+"%"; b.style.setProperty("--tip",clamp(50+(A.x/FW*100-clamp(A.x/FW*100,hw,100-hw))/(hw*2)*100,10,90)+"%"); b.style.top=clamp((A.y-52*A.s)/FH*100,14,90)+"%"; }, rm(){ g.remove(); } };
     A.put(); return A; };
   F.act=(o,x,floor,s=1,carry=false,box)=>F.add(full(o,carry),x,floor-190*s,s,carry?"carry":"",box);
   return F;
@@ -128,7 +128,7 @@ const FILMS={
   },
   async viaggio(F){
     const [a,b]=some(2); F.bg(BG.strada()); F.cap(pick(["Intanto, da qualche parte sull'autostrada.","Partenza alle cinque del mattino, per sicurezza.","Novecento chilometri con i pacchi sul tetto."])); const car=F.add(AUTO(a,b),-260,420,1.15); await car.to({x:520},1700,"cubic-bezier(.1,.6,.3,1)");
-    const says=(dx,t)=>{ const o=car.x, y=car.y; car.x=o+dx; car.y=y-36; const p=car.say(t); car.x=o; car.y=y; return p; }, look=(o,n)=>car.n.querySelectorAll(".f1,.f2").forEach(x=>{ x.classList.remove(o||"-"); x.classList.add(n); });
+    const says=(dx,t)=>{ const o=car.x, y=car.y; car.x=o+dx; car.y=y-36; const p=car.say(t,undefined,car.n.querySelector(dx>0?".f2":".f1")); car.x=o; car.y=y; return p; }, look=(o,n)=>car.n.querySelectorAll(".f1,.f2").forEach(x=>{ x.classList.remove(o||"-"); x.classList.add(n); });
     await says(-60,"Siamo arrivati?"); await says(60,"Mancano settecento chilometri."); car.cls("bump"); sfx.high(); look("","x-s"); await says(0,"Il pacco!"); await F.wait(450); look("x-s","x-h"); await says(60,"Salvo. Non diciamolo a nessuno."); await car.to({x:1340},900,"cubic-bezier(.6,0,.9,.5)");
   },
   async zio(F){
@@ -149,22 +149,11 @@ const FILMS={
   }
 };
 function art_order(...a){ a.forEach(x=>$("filmArt").append(x.g)); }
-/* Una melodia originale in 6/8, suonata con toni semplici */
-let bus=null;
-function music(){
-  if(!sound||!speed) return ()=>{};
-  try{
-    audio??=new (window.AudioContext||window.webkitAudioContext)(); bus=audio.createGain(); bus.gain.value=.5; bus.connect(audio.destination); const my=bus;
-    const root=pick([220,247,262]), sc=[0,2,3,5,7,8,11,12,14,15], bars=shuffle([[4,5,4,2,1,0],[2,4,7,5,4,2],[1,2,4,2,1,0],[7,6,7,5,4,2],[4,2,4,7,5,4]]), t0=audio.currentTime+.1, d=.17;
-    const note=(f,t,l,type,g)=>{ const o=audio.createOscillator(), v=audio.createGain(); o.type=type; o.frequency.value=f; v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g,t+.012); v.gain.exponentialRampToValueAtTime(.0001,t+l); o.connect(v).connect(my); o.start(t); o.stop(t+l); };
-    for(let b=0;b<16;b++){ const bar=bars[[0,1,0,2,3,1,4,2][b%8]], t=t0+b*6*d; bar.forEach((n,i)=>note(root*2**(sc[n]/12)*2,t+i*d,.3,"triangle",.12)); const lo=root/2*2**([0,0,5,7][b%4]/12); note(lo,t,.35,"sine",.22); note(lo*1.5,t+3*d,.3,"sine",.14); }
-    return ()=>{ my.gain.setTargetAtTime(0,audio.currentTime,.12); setTimeout(()=>my.disconnect(),900); };
-  }catch{ return ()=>{}; }
-}
+let music=()=>()=>{};
 let films=store.get("films",true);
 async function playFilm(name,always){
   if(!speed||(!films&&!always)) return;
   const seen=store.get("filmSeen",[]), k=name||pick(Object.keys(FILMS).filter(x=>!seen.includes(x))); if(FILMS[k]) store.set("filmSeen",[...seen,k].slice(-4)); else if(!name) return;
   const box=$("film"), F=makeFilm(); $("fBub").classList.remove("on"); box.className=""; box.hidden=false; const end=name&&!THEMES[name]?()=>{}:music(); $("fSkip").focus({preventScroll:true});
-  await guard(Promise.race([(FILMS[k]||FILM2[k])(F),new Promise(r=>$("fSkip").onclick=r)])); F.dead=true; end(); $("fBub").classList.remove("on"); box.classList.add("out"); await guard(new Promise(r=>setTimeout(r,480))); box.hidden=true; $("filmArt").replaceChildren();
+  await guard(Promise.race([(FILMS[k]||FILM2[k])(F),new Promise(r=>$("fSkip").onclick=r)])); F.dead=true; hushAll(); end(); $("fBub").classList.remove("on"); box.classList.add("out"); await guard(new Promise(r=>setTimeout(r,480))); box.hidden=true; $("filmArt").replaceChildren();
 }

@@ -150,7 +150,8 @@ body:has(#spot:not([hidden])) #stage{visibility:hidden}#spot.out{opacity:0}#spot
 #fSkip{position:absolute;right:18px;bottom:14px}
 #fBub{position:absolute;z-index:2;background:#fffaf0;color:var(--inchiostro);font-weight:700;font-size:clamp(13px,2.5cqw,29px);line-height:1.15;padding:.45em .8em;border-radius:1em;box-shadow:0 4px 12px #0006;transform:translate(-50%,-100%) scale(0);transform-origin:50% 110%;transition:transform .17s;width:max-content;max-width:44%;text-align:center}#fBub.on{transform:translate(-50%,-100%)}
 #fBub::after{content:"";position:absolute;left:var(--tip,50%);top:100%;margin-left:-.45em;border:.45em solid transparent;border-top-color:#fffaf0}
-.talk .bob{animation:nod .62s ease-in-out infinite;transform-origin:0 90px}@keyframes nod{0%,100%{transform:rotate(-1.3deg)}50%{transform:translateY(2px) rotate(1.3deg)}}.talk .m0,.talk .mm,.talk .ms,.talk .mh{transform-box:fill-box;transform-origin:50% 0;animation:chat .24s ease-in-out infinite alternate}@keyframes chat{from{transform:scaleY(.7)}to{transform:scaleY(1.7)}}.talk .mh{animation-name:chath}@keyframes chath{from{transform:scaleY(.6)}to{transform:scaleY(1.1)}}
+.talk .bob{animation:nod .62s ease-in-out infinite;transform-origin:0 90px}@keyframes nod{0%,100%{transform:rotate(-1.3deg)}50%{transform:translateY(2px) rotate(1.3deg)}}[data-v] .bob{animation:nod .62s ease-in-out infinite;transform-origin:0 90px}
+.vb,.vc,.ve,.va,.vo{display:none}[data-v] .m0,[data-v] .mh,[data-v] .ms,[data-v] .mm{display:none!important}[data-v=b] .vb,[data-v=c] .vc,[data-v=e] .ve,[data-v=a] .va,[data-v=o] .vo{display:inline}
 .land{animation:land .38s ease-out;transform-origin:0 0}@keyframes land{0%{transform:scale(1.14,.8)}45%{transform:scale(.95,1.07)}100%{transform:none}}.float{animation:float 2.2s ease-in-out infinite alternate}@keyframes float{to{transform:translate(24px,8px)}}
 .x-h .side{display:none}.carry .arms{display:none!important}
 .puff{opacity:0;animation:puff 2.4s calc(var(--i)*.55s) infinite}@keyframes puff{0%{opacity:0;transform:translateY(20px) scale(.5)}35%{opacity:.75}100%{opacity:0;transform:translateY(-95px) scale(1.7)}}
@@ -177,6 +178,17 @@ body:has(#spot:not([hidden])) #stage{visibility:hidden}#spot.out{opacity:0}#spot
 .level:disabled,.level.off{filter:grayscale(.75) brightness(.72);cursor:default}button.level:not(:disabled):hover{transform:translateY(-3px)}
 .album{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.album>div{display:flex;gap:8px;background:linear-gradient(160deg,#fffaf0,#f1dbb0);color:var(--inchiostro);border-radius:10px;padding:8px 10px 8px 6px;box-shadow:0 4px 9px #0006}.album .full{box-shadow:0 0 0 3px var(--limone),0 4px 9px #0006}.album svg{width:74px;flex:none;align-self:flex-start}.album p{margin:0;font-size:14px;line-height:1.35}.album b{display:block;font-size:15px}.album span{display:block}.album .no{color:#8d7355}
 .duel{max-width:520px;margin:0 auto;background:linear-gradient(160deg,#fffaf0,#f1dbb0);color:var(--inchiostro);border-radius:14px;padding:20px 24px;display:grid;gap:13px;box-shadow:0 10px 24px #0007}.duel p{margin:0}.duel label{display:grid;gap:4px;font-weight:700}.duel input{padding:9px 12px;border:2px solid #b98a4e;border-radius:8px;background:#fff;color:var(--inchiostro)}.duel .big{border:0;border-radius:10px;background:linear-gradient(#ee6247,#c9351f);color:#fff;font-weight:700;font-size:19px;padding:11px;box-shadow:0 4px 0 #82200f}
+/* apertura a clic, imprevisti, segreti, cartolina */
+#spot{cursor:pointer}#spotHint{position:absolute;left:0;right:0;bottom:2%;margin:0;text-align:center;font-weight:700;font-size:clamp(15px,2cqw,24px);color:#ffe9b8;text-shadow:0 2px 6px #000}#spotHint:empty{display:none}
+.ready .big:not(.untie):not(.open) .in{animation:invite 1.1s ease-in-out infinite}@keyframes invite{50%{transform:translateY(-4px) rotate(1deg)}}
+#scene.dark_::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:14px;background:radial-gradient(ellipse at 50% 62%,#0a061070,#0a0610dd)}
+.faint .pin{transform:translateY(34px) rotate(-17deg);transition:transform .7s}.faint .lid{opacity:1!important;animation:none!important;display:inline!important}
+#mBody.tale{display:flex;gap:4%;justify-content:center;align-items:center}#mini:has(.tale){top:12%;height:76%}#mini .teller{display:flex;flex-direction:column;align-items:center;gap:2px;width:42%;border-radius:14px;padding:12px 8px;background:linear-gradient(#fff,#ecd3a2);box-shadow:0 4px 0 #b98a4e}#mini .teller:hover{filter:brightness(1.05)}.teller svg{width:min(60%,150px)}.teller span{font-size:.8em;color:#75492f}
+#mBody.read{display:grid;grid-template-columns:26% 1fr;grid-template-rows:1fr auto;gap:10px 4%;text-align:left}#mBody.read p{margin:0;font-size:1.08em;line-height:1.4;font-weight:600}#mBody.read .stop{grid-column:1/-1;justify-self:center;font-size:1em}.who_ svg{width:100%;display:block}
+.paco{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#fffaf0,#f1dbb0);color:var(--inchiostro);border-radius:10px;padding:8px 14px 8px 8px;box-shadow:0 4px 9px #0006}.paco svg{width:84px;flex:none}.paco p{margin:0;flex:1}.paco b,.paco span,.paco small{display:block}.paco small{color:#75492f;font-size:14px}
+.sec{border:0;border-radius:6px;background:#7a2b54;color:#fff4df;font-weight:700;font-size:13px;padding:3px 9px;margin-top:5px}
+#story .top_{display:flex;align-items:center;gap:12px}#story svg{width:84px;flex:none}#story .no{color:#8d7355}
+#card{width:min(560px,94vw);text-align:center}#card img{width:100%;max-height:64vh;object-fit:contain;display:block}#card p{margin:8px 0}#card div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 /* parenti, puntate, negozio */
 .pk.told .peek rect{fill:#8a5a1c}.pk.sulk{opacity:.5}
 #mBody.bets{display:flex;flex-direction:column;justify-content:center;gap:1.2%}.bet{display:grid;grid-template-columns:1fr 24% 24%;gap:3%;align-items:center;text-align:left;font-weight:700}.bet span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mini .bet button{border-radius:9px;padding:.28em 0;background:linear-gradient(#fff,#ecd3a2);box-shadow:0 2px 0 #b98a4e}#mini .bet .basso.sel{background:#7fb8a0}#mini .bet .alto.sel{background:#f0b435}
@@ -222,6 +234,7 @@ body:has(#spot:not([hidden])) #stage{visibility:hidden}#spot.out{opacity:0}#spot
   <h1 id="name"></h1><span id="stats"></span>
   <button class="mini" id="bHelp">Come si gioca</button>
   <button class="mini" id="bPace"></button>
+  <button class="mini" id="bMusic">Musica: sì</button>
   <button class="mini" id="bSound">Audio: sì</button>
   <button class="mini" id="bNew">Menu</button>
 </header>
@@ -238,7 +251,7 @@ body:has(#spot:not([hidden])) #stage{visibility:hidden}#spot.out{opacity:0}#spot
     <svg id="art" role="group" aria-label="I parenti a tavola con i loro pacchi"></svg>
     <div id="helps" hidden></div>
     <div id="bubble"></div>
-    <div id="spot" hidden><p id="spotText"></p><svg id="spotArt" viewBox="0 0 520 350" aria-hidden="true"></svg><div id="spotSay"></div></div>
+    <div id="spot" hidden><p id="spotText"></p><svg id="spotArt" viewBox="0 0 520 350" aria-hidden="true"></svg><div id="spotSay"></div><p id="spotHint"></p></div>
     <div id="mini" hidden><h3 id="mTitle"></h3><p id="mSub" aria-live="polite"></p><div id="mBody"></div><div id="mTime" class="time" hidden></div></div>
   </section>
   <ul class="board" id="high" aria-label="Premi alti"></ul>
@@ -246,6 +259,8 @@ body:has(#spot:not([hidden])) #stage{visibility:hidden}#spot.out{opacity:0}#spot
 <div id="menu"><div id="view"></div></div>
 <div id="film" hidden><div id="fBox"><svg id="filmArt" viewBox="0 0 1040 585" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="fBub"></div></div><p id="fCap" aria-live="polite"></p><button id="fSkip" class="mini">Salta il filmato</button></div>
 <div id="toasts" aria-live="polite"></div>
+<dialog id="story"><div></div><button id="sClose">Chiudi</button></dialog>
+<dialog id="card"><img alt="Cartolina con il risultato della partita"><p id="cMsg" aria-live="polite"></p><div><button id="cShare">Condividi</button><button id="cCopy">Copia immagine</button><button id="cSave">Salva</button><button id="cClose">Chiudi</button></div></dialog>
 <dialog id="help">
   <h2>Come si gioca</h2>
   <p>Venti parenti, venti pacchi: ognuno ha portato un piatto della sua terra e dentro ha nascosto un premio. Scegli un pacco: è il tuo, e resta chiuso davanti a te.</p>
@@ -254,8 +269,11 @@ body:has(#spot:not([hidden])) #stage{visibility:hidden}#spot.out{opacity:0}#spot
   <p>Con due pacchi rimasti potresti giocarti il Piatto Fortunato: 100.000 € se lo indovini al primo colpo, 50.000 € al secondo.</p>
   <p><b>Aiuti</b> (Festa e Scalata): Soffiata ti dice se in un pacco ci sono spiccioli o soldoni, Cambio ti fa scambiare il pacco, Più soldi alza un'offerta del 30%, Ripescaggio riporta in gioco l'ultimo premio alto perso. Se ne vincono altri con le sfide dei parenti.</p>
   <p><b>Dani</b> sta dalla tua parte: commenta, consiglia e soffre con te, ma non sa cosa c'è nei pacchi.</p>
-  <p><b>I parenti</b> hanno un carattere, sempre lo stesso. C'è chi dice la verità sul suo pacco e chi mente, chi porta iella, chi si offende. Quando l'hai capito resta scritto in «Famiglia e piatti».</p>
+  <p><b>I parenti</b> hanno un carattere. C'è chi tende a dire la verità sul suo pacco e chi tende a mentire, ma nessuno è prevedibile: il bugiardo a volte dice il vero, chi è sincero a volte sbaglia, e ogni partita è diversa. Poi c'è chi porta iella e chi si offende. Quando l'hai capito resta scritto in «Famiglia e piatti».</p>
   <p><b>Salvadanaio:</b> di ogni vincita la famiglia ti lascia da parte una quota: il 20% fino a 5.000 €, il 5% da lì a 50.000 €, l'1% sul resto. Male che vada, 100 € dalla nonna. Lampo vale la metà, la Sfida del giorno il doppio. Ogni sfida vinta dà 100 €, ogni nuova stella 400 €, ogni trofeo 500 €. In due e tra amici non si guadagna.</p>
+  <p><b>Zio Paco ha memoria:</b> se l'hai fregato si offende e offre meno, se ti ha fregato è di buonumore. Se vendi sempre subito parte basso, se rifiuti sempre alza. Cosa pensa di te è scritto in «Famiglia e piatti».</p>
+  <p><b>Imprevisti e segreti:</b> ogni tanto a tavola succede qualcosa. A fine partita un parente ti racconta una parte del suo segreto; quando li conosci tutti, scopri la verità.</p>
+  <p><b>Aprire un pacco:</b> il primo clic scioglie lo spago, il secondo lo apre. Con il ritmo «veloce» si apre da solo.</p>
   <p>Con il pulsante «Ritmo» scegli quanta suspense vuoi. Per saltare un'attesa, clicca sul foglio al centro. I soldi sono finti.</p>
   <button id="bClose">Ho capito</button>
 </dialog>

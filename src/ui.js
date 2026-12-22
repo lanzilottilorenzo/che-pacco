@@ -11,7 +11,7 @@ const MOOD={calm:"",smug:"x-m",angry:"x-a",happy:"x-h"};
 function face(m){ $("zio").setAttribute("class",MOOD[m]); }
 const phone=on=>document.body.classList.toggle("phone",on);
 const RIT=[1.25,.9,.6];
-function show(text,{big="",hint="",pal="",who="calm"}={}){ $("palText").textContent=pal; $("pal").hidden=!pal; nando(who); $("say").textContent=text; $("big").textContent=big; $("hint").textContent=hint; $("big").classList.remove("small"); $("acts").replaceChildren(); }
+function show(text,{big="",hint="",pal="",who="calm"}={}){ $("palText").textContent=pal; $("pal").hidden=!pal; nando(who); $("say").textContent=text; $("big").textContent=big; $("hint").textContent=hint; $("big").classList.remove("small"); $("acts").replaceChildren(); speak(text,pal); }
 /* Tempo: nelle partite a tempo, se non scegli decide il caso */
 let timerStop=()=>{};
 function drain(b,ms){ b.hidden=false; b.style.animation="none"; b.getBoundingClientRect(); b.style.animation=`drain ${ms}ms linear forwards`; }
@@ -57,7 +57,7 @@ function buildScene(arrive){
   const wide=!narrow.matches; L=LAYOUT[wide?"wide":"tall"];
   const people=L.seats.map((s,i)=>{ const k=KIN[G.boxes[i].who];
     return `<g class="p" data-i="${i}" style="--d:-${U(0,6).toFixed(2)}s;--t:${U(3.5,7.5).toFixed(2)}s;--t2:${U(3,5).toFixed(2)}s;--in:${(U(0,.7)).toFixed(2)}s"><title>${k.n}</title><g transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) scale(${s.s})"><g class="${arrive?"arrive":""}"><g class="pin">${person(k)}</g></g></g></g>`; }).join("");
-  const packs=L.seats.map((s,i)=>`<g class="pk" data-i="${i}" role="button"><g class="in">${parcel(i,G.boxes[i].name,G.boxes[i].who)}</g></g>`).join("");
+  const packs=L.seats.map((s,i)=>`<g class="pk" data-i="${i}" role="button"><g class="in">${parcel(i,G.boxes[i].name,G.boxes[i].pw??G.boxes[i].who)}</g></g>`).join("");
   const body=room(L,wide)+people+table(L,wide)+`<g id="packs">${packs}</g>`;
   $("art").setAttribute("viewBox",`0 0 ${L.W} ${L.H}`);
   $("art").innerHTML=body; syncDefs();
@@ -67,7 +67,7 @@ let bubbleTimer;
 function bubble(i,text,ms=1500){
   const s=L.seats[i], b=$("bubble"); b.textContent=text; b.style.left=s.x/L.W*100+"%";
   const a=$("art").getBoundingClientRect(); b.style.top=a.top-$("scene").getBoundingClientRect().top+(s.y-44*s.s)/L.H*a.height+"px";
-  b.className="on "+(s.side==="t"?(s.x<L.W*.2?"l":s.x>L.W*.8?"r":""):s.side); clearTimeout(bubbleTimer); bubbleTimer=setTimeout(()=>b.classList.remove("on"),ms);
+  b.className="on "+(s.side==="t"?(s.x<L.W*.2?"l":s.x>L.W*.8?"r":""):s.side); clearTimeout(bubbleTimer); bubbleTimer=setTimeout(()=>b.classList.remove("on"),ms); if(speed>=.5){ hush($("nando")); if(bubbleOn!==i) hush(person_(bubbleOn)); bubbleOn=i; talk(person_(i),text,ms); }
 }
 function mood(i,m,ms=2200){ const p=person_(i); if(!p) return; clearTimeout(p.t); p.classList.remove("x-h","x-s","x-m"); if(m){ p.classList.add(m); p.t=setTimeout(()=>p.classList.remove(m),ms); } }
 function crowd(m,ms=4500){ G.boxes.forEach((_,i)=>setTimeout(()=>mood(i,m,ms),U(0,500))); }
@@ -91,7 +91,7 @@ function draw(just=-1){
     if(b.open) el.querySelector(".amt").textContent=b.shown.text;
     el.setAttribute("aria-label",`Pacco ${i+1}, ${b.name}, di ${KIN[b.who].n}${b.open?", aperto: "+b.shown.text:""}${me?", il tuo":""}`);
   });
-  if(G.mode.blind&&G.result===undefined){ for(const side of ["low","high"]) $(side).replaceChildren(...Array.from({length:10},()=>{ const li=document.createElement("li"); li.className="gone off"; li.textContent="?"; return li; })); return; }
+  if((G.mode.blind||G.dark)&&G.result===undefined){ for(const side of ["low","high"]) $(side).replaceChildren(...Array.from({length:10},()=>{ const li=document.createElement("li"); li.className="gone off"; li.textContent="?"; return li; })); return; }
   for(const side of ["low","high"]){
     $(side).replaceChildren(...G.prizes.filter(p=>p.side===side).map(p=>{ const li=document.createElement("li"); li.textContent=p.mystery?"Sorpresa":narrow.matches?p.value.toLocaleString("it-IT",{useGrouping:"always"}):eur(p.value); li.className=(p.gone?"gone ":"")+(p.changed?"changed":""); return li; }));
   }
