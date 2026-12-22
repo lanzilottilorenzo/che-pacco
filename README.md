@@ -39,6 +39,7 @@ Crea `che-pacco.html`: aprilo con doppio clic. Dopo ogni modifica rilancia il co
 | `modes.js` | Menu, modalità e trofei |
 | `classifica.js` | Punti, classifica tra amici e mondiale |
 | `carte.js` | Regole della Festa, ospiti al telefono, ultimo caffè, serie e obiettivi |
+| `trattoria.js` | Storia della trattoria: capitoli, lavori, clienti, visite serali e disegno della sala |
 | `suono.js`, `voce.js` | Musica, effetti e movimento delle bocche |
 | `ui.js` | Tavolo, pulsanti e fumetti |
 | `logic.js` | Come procede una partita, sfide e telefonate |

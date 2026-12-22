@@ -17,7 +17,7 @@ Object.assign(WRAPS,{
 Object.assign(CLOTHS,{ capodanno:["#22284f","#2e3564","motif",(x,y,s)=>star5(x,y,7*s,"#f4c531")], pasqua:["#fdf7e6","#a9cf8a","check"], compleanno:["#fffaf0","#f3a13b","motif",(x,y,s)=>C(x,y,5*s,["#ee6247","#3f8fb5","#f4c531","#4d8a45"][Math.round(x+y)%4])] });
 Object.assign(FAM,{ capodanno:{hat:CONE}, compleanno:{hat:CONE} });
 const year_=(d=new Date())=>d.getFullYear()+(d.getMonth()===11?1:0);
-const lowClosed=()=>closed().filter(b=>b.prize.side==="low"&&!b.prize.mystery).sort((a,b)=>a.prize.value-b.prize.value);
+const lowClosed=()=>closed().filter(b=>b.prize.side==="low"&&b!==G.boxes[G.mine]&&!b.prize.mystery).sort((a,b)=>a.prize.value-b.prize.value);
 const peekTwo=()=>{ const c=shuffle(others().filter(i=>!G.boxes[i].peek)).slice(0,2); c.forEach(i=>G.boxes[i].peek=peekOf(G.boxes[i])); draw(); return c.map(i=>`${G.boxes[i].name}: ${G.boxes[i].peek}`).join(". "); };
 Object.assign(THEMES,{
   capodanno:{id:"capodanno",name:"Cenone di Capodanno",d:"A mezzanotte si butta via il vecchio e si accendono i botti. Attenti alle dita, e ai premi.",who:27,view:"botti",lamp:"palla",

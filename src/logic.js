@@ -1,5 +1,6 @@
 function drawStats(){ const s=store.get("stats",{n:0,best:0,sum:0}), m=G.mode;
   if(m.level!==undefined){ $("stats").textContent=`${m.name} · ★ ${eur(m.stars[0])} · ★★ ${eur(m.stars[1])} · ★★★ ${eur(m.stars[2])}${m.need?" · "+m.need[0]:""}`; return; }
+  if(m.cap!==undefined){ $("stats").textContent=`${m.name} · ${m.need_}`; return; }
   if(m.names){ $("stats").textContent=`Apre ${m.names[m.round]}, fa lo zio ${m.names[1-m.round]}`; return; }
   if(m.party){ $("stats").textContent=m.party.map((n,k)=>`${k===G.turn?"▸ ":""}${n} ${G.pts?.[k]??0}`).join(" · "); return; }
   $("stats").textContent=m.name+" · "+(s.n?`Partite ${s.n} · Record ${eur(s.best)}`:"Prima partita")+(G.rule?` · ${G.rule.n}`:"")+(serie().n>1?` · Serie ${serie().n}`:"")+` · Salvadanaio ${eur(savings())}`; }
@@ -14,7 +15,7 @@ function newState(mode){
   const g={ mode, helps:{...mode.helps}, refused:0, won:0, sinceSfida:1, lostHigh:null, myst:mean(all), topHigh:Math.max(...HI), prizes, foods, boxes:names.map((n,i)=>({...n,prize:dealt[i],open:false})), mine:-1, lucky:pick(foods),
     calls:[], swaps:0, offers:[], lastEV:null, log:[],
     // L'umore dello zio cambia a ogni partita e si sposta durante il gioco
-    zio:{ gen:clamp(gauss(1,.13),.72,1.32), bluff:U(.05,.6), temper:U(.08,.5), nerve:U(.05,.26), wild:U(.05,.16), talk:U(.6,1.5), ...mode.zio } };
+    zio:{ gen:clamp(gauss(mode.helps&&!mode.level&&mode.level!==0?.92:1,.13),.68,1.32), bluff:U(.05,.6), temper:U(.08,.5), nerve:U(.05,.26), wild:U(.05,.16), talk:U(.6,1.5), ...mode.zio } };
   seeded=null; return g;
 }
 const closed=()=>G.boxes.filter(b=>!b.open);
@@ -60,7 +61,7 @@ async function haggle(final){
     show(text,{big:eur(o),pal:palOffer(o,q.ev)});
     const list=[["Accetto",1,true],["Rifiuto",0]]; if(rounds>0&&max>o+1) list.push(["Rilancio",2]);
     const a=await buttons(list,{def:0,helps:["boost","swap"]});
-    if(a==="h:boost"){ G.helps.boost--; drawHelps(); G.log.push("h:boost"); o=Math.max(o+1,Math.min(max,human(o*1.3))); face("angry"); text=pick(["Va bene, va bene. Ma mi rovini.","Chi ti ha insegnato a trattare così?","E sia. Però non dirlo alla zia."]); sfx.low(); continue; }
+    if(a==="h:boost"){ G.helps.boost--; drawHelps(); G.log.push("h:boost"); o=Math.max(o+1,Math.min(max,human(o*1.2))); face("angry"); text=pick(["Va bene, va bene. Ma mi rovini.","Chi ti ha insegnato a trattare così?","E sia. Però non dirlo alla zia."]); sfx.low(); continue; }
     if(a==="h:swap"){ await useHelp("swap"); return null; }
     if(a===1){ if(dramatic()){ show(`Vendi il pacco per ${eur(o)}?`,{pal:line("palSure")}); if(!await buttons([["Confermo",1,true],["Ci ripenso",0]])) continue; } return o; }
     if(a===0){ G.refused++; G.bigNo=Math.max(G.bigNo||0,o); face(pick(["angry","smug","calm"])); show(line(pacoOn()&&PM().ref>3.2&&chance(.4)?"mAncora":"refuse")); await sleep(U(900,1500)); return null; }
@@ -77,7 +78,7 @@ async function haggle(final){
 }
 async function doSwap(must){
   G.swaps++; G.log.push("swap");
-  const pickOne=async()=>{ show("Scegli il pacco che vuoi al posto del tuo."); const i=await choose((b,i)=>!b.open&&i!==G.mine); (G.leftKin??=[]).push(G.boxes[G.mine].who); G.mine=i; G.log.push("cambiato"); draw(); sfx.tap(); mood(i,"x-h",1400); show(line("swapped",{f:G.boxes[i].name})); await sleep(1300); };
+  const pickOne=async()=>{ const free=others().filter(i=>!G.boxes[i].peek); show("Scegli il pacco che vuoi al posto del tuo.",{hint:free.length&&free.length<others().length?"Quelli di cui conosci già il contenuto non valgono.":""}); const i=await choose((b,i)=>!b.open&&i!==G.mine&&(!free.length||!b.peek)); (G.leftKin??=[]).push(G.boxes[G.mine].who); G.mine=i; G.log.push("cambiato"); draw(); sfx.tap(); mood(i,"x-h",1400); show(line("swapped",{f:G.boxes[i].name})); await sleep(1300); };
   if(must){ await pickOne(); return null; }
   face("smug"); show(line("swap"));
   if(await buttons([["Cambio",1,true],["Tengo il mio",0]],{def:0})) await pickOne(); else { show(line("keep")); await sleep(1100); }
@@ -95,7 +96,7 @@ async function doAsk(){
   face("angry"); show(pick(["No, troppo. Andiamo avanti.","Troppo per me. Non se ne fa niente.","Con quella cifra il pacco te lo tieni."])); await sleep(1300); return null;
 }
 async function doCoin(){
-  G.log.push("coin"); const q=price(); G.lastEV=q.ev; const hi=Math.min(topValue(),human(q.amount*1.9)), lo=Math.max(1,human(q.amount*.5)); face("smug");
+  G.log.push("coin"); const q=price(); G.lastEV=q.ev; const hi=Math.min(topValue(),human(q.amount*1.75)), lo=Math.max(1,human(q.amount*.4)); face("smug");
   show("Ce la giochiamo a testa o croce?",{hint:`Testa: ${eur(hi)}. Croce: ${eur(lo)}. Se accetti, l'affare è chiuso comunque.`});
   if(!await buttons([["Lancia la moneta",1,true],["No, grazie",0]],{def:0})){ G.refused++; show(line("refuse")); await sleep(1100); return null; }
   show("La moneta gira…"); for(let i=0;i<9;i++){ $("big").textContent=i%2?"Croce":"Testa"; sfx.tick(); await sleep(90+i*28); }
@@ -149,7 +150,7 @@ async function openBox(i,ended){
 async function surprise(){
   show("Il Pacco Sorpresa! Dentro c'è un biglietto…"); face("smug"); await sleep(1500);
   const cl=closed(), num=cl.filter(b=>!b.prize.mystery&&b.prize.value>=10);
-  const back=G.prizes.filter(p=>p.gone&&!p.mystery&&p.value>=10000), poor=cl.filter(b=>b.prize.side==="low");
+  const back=G.prizes.filter(p=>p.gone&&!p.mystery&&p.value>=10000), poor=cl.filter(b=>b.prize.side==="low"&&b!==G.boxes[G.mine]);
   const peek=others().map(i=>G.boxes[i]).filter(b=>b.prize.side==="low"&&!b.peek);
   const w=[["none",1]];
   if(num.length) w.push(["double",3],["half",2]);
@@ -180,10 +181,11 @@ let lastMode=MODES.festa;
 async function play(mode=lastMode){
   lastMode=mode; gameId++; THEME=mode.theme?THEMES[mode.theme]:null; timerStop(); onPick=null; onHelp=null; closeMini(); $("mBody").className=""; $("menu").hidden=true; document.body.classList.remove("inmenu"); hushAll(); $("scene").classList.remove("dark_"); G=newState(mode); unmark(); G.guide=!!speed&&["festa","classica"].includes(mode.id)&&(!!mode.guide||!store.get("guida",0)&&!store.get("stats",{n:0}).n); delete mode.guide; pacoTune(); if(!mode.timer&&!mode.seed&&!mode.names&&!mode.party&&!mode.theme&&mode.level!==0){ const g=store.get("impGap",2)+1; store.set("impGap",g); G.imp=g>=2&&chance(.42)?ri(1,2):0; } document.body.classList.toggle("aids",!!mode.helps); document.body.classList.toggle("duo",!!mode.names); drawHelps(); $("stage").classList.remove("ring"); $("bubble").className=""; phone(false); $("spot").hidden=true; $("film").hidden=true; if(!mode.round) await playFilm(mode.theme); zioBack(); buildScene(true); drawStats(); face("calm");
   if(mode.level!==undefined){ show(mode.t,{hint:`${mode.d} Per la prima stella: almeno ${eur(mode.stars[0])}.`}); await buttons([["Comincia",1,true]]); }
+  if(mode.cap!==undefined){ show(mode.name,{hint:`${CAPI[mode.cap].p.d} ${mode.need_}.`}); await buttons([["Comincia",1,true]]); }
   if(mode.names){ show(`${mode.names[mode.round]} apre i pacchi, ${mode.names[1-mode.round]} fa lo zio.`); await buttons([["Pronti",1,true]]); }
   if(G.guide){ G.imp=0; G.scena=true; await guideStart(); }
   if(mode.id==="festa"&&!G.guide&&store.get("stats",{n:0}).n>0){ await chooseRule(); mode=G.mode; }
-  if(!G.guide&&!mode.level&&mode.level!==0&&!mode.names&&!mode.party&&!mode.timer&&chance(mode.id==="festa"?.25:.55)){
+  if(!G.guide&&!mode.level&&mode.level!==0&&!mode.names&&!mode.party&&!mode.timer&&mode.cap===undefined&&chance(mode.id==="festa"?.25:.55)){
     const d=shuffle(DREAMS).slice(0,3); show(pick(["Prima di cominciare: se oggi si vince, che ci fai?","Dimmi una cosa. Con i soldi del pacco, cosa ti regali?","Io sono Dani, e oggi soffro con te. Che ci fai se vinci?"]),{who:"happy"}); G.dream=d[await buttons(d.map((x,i)=>[x[0],i]))]; show(pick(["Bello. Allora ce lo andiamo a prendere.","Mi piace. Ne parliamo a fine partita.","Ok. Adesso ho un motivo in più per agitarmi."]),{who:"happy"}); await sleep(1500);
   }
   if(mode.party) await partyTurn(true);
@@ -280,14 +282,15 @@ async function finish(won,note,how){
   }
   if(m.seed){ const d=store.get("day",{}), y=new Date(); y.setDate(y.getDate()-1); const ys=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,"0")}-${String(y.getDate()).padStart(2,"0")}`; store.set("day",{date:m.seed.slice(8),won,streak:d.last===ys?(d.streak||0)+1:1}); }
   if(m.theme) store.set("themes",[...new Set([...store.get("themes",[]),m.theme])]);
-  G.stars=stars; put+=goalsEnd(won,how); put=Math.round(put+checkTrophies(won,how)*500); save_(put); drawStats();
+  const inc=tratDay(won); if(m.cap!==undefined){ stars=G.capOk?1:0; head=G.capOk?`${m.name}: ce l'hai fatta! Vinci`:`${m.name}: non basta. Vinci`; }
+  G.stars=m.cap===undefined?stars:0; put+=goalsEnd(won,how); put=Math.round(put+checkTrophies(won,how)*500); save_(put+inc); drawStats();
   const mine_=owned(), buyable=ITEMS.filter(x=>!mine_.includes(x.id)&&x.p<=savings()).sort((a,b)=>b.p-a.p)[0], next_=ITEMS.filter(x=>!mine_.includes(x.id)&&x.p>savings()).sort((a,b)=>a.p-b.p)[0];
-  const wish=buyable?`Al negozio ora puoi prendere: ${buyable.n}.`:next_?`Ti mancano ${eur(next_.p-savings())} per: ${next_.n}.`:"";
+  const tn=tratNext(), wish=!T_get().intro?"Nonna Assunta ti ha lasciato una cosa. Guarda in Trattoria.":chance(.75)?`Trattoria. ${tn.s}.`:buyable?`Al negozio ora puoi prendere: ${buyable.n}.`:next_?`Ti mancano ${eur(next_.p-savings())} per: ${next_.n}.`:"";
   if(won>=10000||stars){ sfx.win(); crowd("x-h"); confetti(); } else crowd("x-s");
   while(true){
-    show(head,{big:eur(won),hint:`${note} Nel salvadanaio: +${eur(put)}. ${pts}`,who:won>=10000||stars?"happy":"calm",pal:chance(.45)?`Obiettivo: ${goalText(pick(goals()))}.`:wish&&(!G.dream||chance(.6))?wish:G.dream?(won>=G.dream[2]?`E adesso ${G.dream[1]} si fa. Mi porti?`:`Per ${G.dream[1]} serve un'altra partita.`):""});
-    const a=await buttons([...(next?[["Prossimo pranzo",3,true]]:[]),...(m.seed?[]:[[m.level!==undefined?"Riprova":"Gioca ancora",1,!next]]),["Menu",2],...(m.seed||m.level!==undefined?[]:[["Negozio",4]]),...(ONLINE.url&&!rank().nick?[["Vai online",5]]:[]),["Cartolina",0]]);
-    if(a===3) return play(levelMode(m.level+1)); if(a===1) return play(m.base||m); if(a===2) return menu(m.level!==undefined?"scalata":"home"); if(a===4) return menu("shop"); if(a===5) return menu("classifica");
+    show(head,{big:eur(won),hint:`${note} Nel salvadanaio: +${eur(put)}${inc?`, più ${eur(inc)} dalla trattoria`:""}. ${pts}`,who:won>=10000||stars?"happy":"calm",pal:T_get().intro&&chance(.25)?`Obiettivo: ${goalText(pick(goals()))}.`:wish&&(!G.dream||chance(.6))?wish:G.dream?(won>=G.dream[2]?`E adesso ${G.dream[1]} si fa. Mi porti?`:`Per ${G.dream[1]} serve un'altra partita.`):""});
+    const a=await buttons([...(next?[["Prossimo pranzo",3,true]]:[]),...(inc&&m.level===undefined?[["Trattoria",6,true]]:[]),...(m.seed||m.cap!==undefined?[]:[[m.level!==undefined?"Riprova":"Gioca ancora",1,!next&&m.level!==undefined]]),["Menu",2],...(ONLINE.url&&!rank().nick?[["Vai online",5]]:[]),["Cartolina",0]]);
+    if(a===3) return play(levelMode(m.level+1)); if(a===1) return play(m.base||m); if(a===2) return menu(m.level!==undefined?"scalata":"home"); if(a===6) return menu("trattoria"); if(a===5) return menu("classifica");
 await postcard(won,how);
   }
 }
@@ -304,5 +307,5 @@ const drawMusic=()=>$("bMusic").textContent="Musica: "+(musicOn?"sì":"no"); dra
 $("bMusic").onclick=()=>{ musicOn=!musicOn; store.set("music",musicOn); drawMusic(); if(!musicOn) quiet(); };
 $("bGuide").onclick=()=>{ $("help").close(); if(!G||G.mine<0||G.result!==undefined||$("menu").hidden===false||confirm("Lasci questa partita?")) play({...MODES.festa,guide:1}); };
 $("bHelp").onclick=()=>$("help").showModal(); $("bClose").onclick=()=>$("help").close(); $("sClose").onclick=()=>$("story").close(); $("cClose").onclick=()=>$("card").close();
-$("bNew").onclick=()=>{ if(!G||G.mine<0||G.result!==undefined||confirm("Lasci questa partita?"+(G.mode.seed?" La sfida di oggi andrà persa.":""))) menu(G?.mode.level!==undefined?"scalata":"home"); };
+$("bNew").onclick=()=>{ if(!G||G.mine<0||G.result!==undefined||confirm("Lasci questa partita?"+(G.mode.seed?" La sfida di oggi andrà persa.":""))) menu(G?.mode.level!==undefined?"scalata":G?.mode.cap!==undefined?"trattoria":"home"); };
 menu();

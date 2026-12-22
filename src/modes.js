@@ -32,13 +32,13 @@ const starText=n=>"★".repeat(n)+"☆".repeat(3-n);
 const HELP={
   peek:{n:"Soffiata",d:"Scopri se in un pacco ci sono spiccioli o soldoni",svg:E(0,0,17,11,"#fffaf0",'stroke="#2b1510" stroke-width="2.500"')+C(0,0,6.5,"#2f7a8c")+C(0,0,3,"#160a08")+C(-2,-2,1.6,"#fff")},
   swap:{n:"Cambio",d:"Cambia subito il tuo pacco con un altro",svg:S("M-14 -5L12 -5L5 -12M14 6L-12 6L-5 13","#2f6b5e",4.5)},
-  boost:{n:"Più soldi",d:"Durante un'offerta: lo zio alza del 30%",svg:C(0,0,15,ball("#f4c531"),'stroke="#a87812" stroke-width="2"')+S("M0 8L0 -8M-6 -2L0 -8L6 -2","#7a4a00",4)},
+  boost:{n:"Più soldi",d:"Durante un'offerta: lo zio alza del 20%",svg:C(0,0,15,ball("#f4c531"),'stroke="#a87812" stroke-width="2"')+S("M0 8L0 -8M-6 -2L0 -8L6 -2","#7a4a00",4)},
   rescue:{n:"Ripescaggio",d:"L'ultimo premio alto perso torna al posto di uno basso",svg:S("M10 -10A14 14 0 1 0 14 3","#c9351f",4.5)+P("M4 -16L15 -13L8 -4Z","#c9351f")}
 };
 let onHelp=null;
 function canHelp(k){
   if(!onHelp||!onHelp.keys.includes(k)||!(G.helps[k]>0)) return false;
-  if(k==="rescue") return !!G.lostHigh&&G.lostHigh.gone&&closed().some(b=>b.prize.side==="low");
+  if(k==="rescue") return !!G.lostHigh&&G.lostHigh.gone&&others().some(i=>G.boxes[i].prize.side==="low");
   if(k==="peek") return others().some(i=>!G.boxes[i].peek);
   return true;
 }
@@ -51,7 +51,7 @@ function gain(k){ G.helps[k]=(G.helps[k]||0)+1; drawHelps(); const b=$("helps").
 async function useHelp(k){
   G.helps[k]--; drawHelps(); G.log.push("h:"+k);
   if(k==="swap") return doSwap(true);
-  if(k==="rescue"){ const b=pick(closed().filter(b=>b.prize.side==="low")), old=b.prize, p=G.lostHigh; old.gone=true; p.gone=false; b.prize=p; b.peek=false; G.lostHigh=null; draw(); sfx.win(); show(G.mode.blind?"Il premio perso è tornato in gioco.":`Tornano in gioco ${eur(p.value)}, al posto di ${eur(old.value)}.`); return sleep(1900); }
+  if(k==="rescue"){ const b=pick(closed().filter(b=>b.prize.side==="low"&&b!==G.boxes[G.mine])), old=b.prize, p=G.lostHigh; old.gone=true; p.gone=false; b.prize=p; b.peek=false; G.lostHigh=null; draw(); sfx.win(); show(G.mode.blind?"Il premio perso è tornato in gioco.":`Tornano in gioco ${eur(p.value)}, al posto di ${eur(old.value)}.`); return sleep(1900); }
   if(k==="peek"){
     show("Di quale pacco vuoi la soffiata?",{hint:"Il tuo non vale."}); const i=await choose((b,i)=>!b.open&&i!==G.mine&&!b.peek), b=G.boxes[i];
     b.peek=b.prize.side==="low"?"spiccioli":b.prize.mystery?"sorpresa":"soldoni"; draw(); mood(i,"x-h",1500); bubble(i,{spiccioli:"Solo spiccioli, fidati.",soldoni:"Qui ci sono soldoni!",sorpresa:"C'è un biglietto strano."}[b.peek],1900); show(`${b.name}: ${b.peek}.`); return sleep(1700);
@@ -107,7 +107,7 @@ const GAMES={
 };
 async function challenge(i){
   const recent=store.get("games",[]), k=pick(Object.keys(GAMES).filter(k=>!recent.includes(k))), g=GAMES[k], kin=KIN[G.boxes[i].who];
-  const nums=closed().filter(b=>!b.prize.mystery), up=nums.filter(b=>b.prize.side==="low"&&b.prize.value<1000), down=nums.filter(b=>b.prize.side==="high");
+  const nums=closed().filter(b=>!b.prize.mystery), up=nums.filter(b=>b!==G.boxes[G.mine]&&b.prize.side==="low"&&b.prize.value<1000), down=nums.filter(b=>b.prize.side==="high");
   const prize=G.mode.helps&&(chance(.72)||!up.length)?weighted([["peek",3],["swap",2],["boost",3],["rescue",2]]):up.length?"up":null; if(!prize) return; store.set("games",[...recent,k].slice(-4)); G.sinceSfida=0; G.sfideN=(G.sfideN||0)+1;
   const risk=down.length&&chance(.6), pt=prize==="up"?"un premio basso diventa da 5.000 €":`aiuto «${HELP[prize].n}»`;
   phone(false); mood(i,"x-m",4000); bubble(i,pick(["Ti sfido!","Vediamo se sei capace.","Una sfida, veloce!","Giochiamo?"]),1800);
@@ -173,7 +173,7 @@ function menu(view="home"){
   const m=$("menu"), v=$("view"); m.hidden=false; document.body.classList.add("inmenu"); m.scrollTop=0; const back=`<button class="mini" data-go="home">Indietro</button>`;
   if(view==="home"){
     const st=levelStars().reduce((a,b)=>a+b,0), day=store.get("day",{}), info={festa:"Da provare per prima",scalata:`${st} stelle su 36`,giorno:day.date===today()?(day.won===null?"Abbandonata, torna domani":`Fatta: ${eur(day.won)}`):"Oggi non l'hai ancora giocata",lampo:"Partita veloce",classica:"Come in origine",duello:"Sullo stesso computer",tema:(n=>n?`${n.name}: ${when_(n.in)}`:"Sei pranzi speciali")(nextFeast()),amici:"Sullo stesso schermo"};
-    v.innerHTML=`<h2 class="logo">${NAME}</h2>${feastBanner()}<div class="cards">${Object.values(MODES).map((x,i)=>`<button class="card" data-mode="${x.id}" style="--k:${i}">${portrait(x.who===-2?NANDO:x.who<0?PACO:KIN[x.who])}<span class="label"><b>${x.name}</b><span>${x.desc}</span><em>${info[x.id]}</em></span></button>`).join("")}</div>
+    v.innerHTML=`<h2 class="logo">${NAME}</h2>${feastBanner()}${tratBanner()}<div class="cards">${Object.values(MODES).map((x,i)=>`<button class="card" data-mode="${x.id}" style="--k:${i}">${portrait(x.who===-2?NANDO:x.who<0?PACO:KIN[x.who])}<span class="label"><b>${x.name}</b><span>${x.desc}</span><em>${info[x.id]}</em></span></button>`).join("")}</div>
       <div class="extra"><button class="mini gold_" data-go="classifica">${ONLINE.url&&!rank().nick?"Entra nella classifica mondiale":"Classifica: "+punti_(weekScore())}</button><button class="mini gold_" data-go="obiettivi">Obiettivi</button><button class="mini gold_" data-go="shop">Negozio: hai ${eur(savings())}</button><button class="mini" data-go="album">Famiglia e piatti: ${collected().size} su ${DISHES.flat().length}</button><button class="mini" data-go="trophies">Trofei: ${store.get("trophies",[]).length} su ${TROPHIES.length}</button><button class="mini" data-films="1">Filmati: ${films?"sì":"no"}</button><button class="mini" data-help="1">Come si gioca</button></div>`;
   }
   if(view==="scalata"){ const s=levelStars();
@@ -184,6 +184,7 @@ function menu(view="home"){
     v.innerHTML=`<div class="top">${back}<h2>Trofei</h2></div><div class="levels">${TROPHIES.map(([n,d],i)=>`<div class="level ${have.includes(i)?"":"off"}"><i>${have.includes(i)?"★":"☆"}</i><b>${n}</b><span>${d}</span></div>`).join("")}</div>`; }
   if(view==="classifica") rankView(v,back);
   if(view==="obiettivi") goalsView(v,back);
+  if(view==="trattoria") tratView(v,back);
   if(view==="shop"){ shopSel=null; shopView(v,back); }
   if(view==="tema"){ v.innerHTML=`<div class="top">${back}<h2>Pranzi a tema</h2></div><div class="cards three">${Object.values(THEMES).map((t,i)=>{ THEME=t; const p=portrait(KIN[t.who]); THEME=null; return `<button class="card" data-theme="${t.id}" style="--k:${i}">${p}<span class="label"><b>${t.name}</b><span>${t.d}</span></span></button>`; }).join("")}</div><form class="note_ bday_"></form>`; bdayForm(v); }
   if(view==="amici"){ const n=store.get("party",[]);
@@ -198,6 +199,7 @@ $("menu").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.story) return openStory(+b.dataset.story);
   if(b.dataset.tab||b.dataset.item||b.dataset.act) return shopClick(b);
   if(b.dataset.theme){ play(themeMode(b.dataset.theme,special()?.k===b.dataset.theme)); return; }
+  if(b.dataset.trat) return tratClick(b.dataset.trat);
   if(b.dataset.goal) return swapGoal(+b.dataset.goal);
   if(b.dataset.rank) return rankClick(b.dataset.rank);
   if(b.dataset.go) menu(b.dataset.go); else if(b.dataset.films){ films=!films; store.set("films",films); b.textContent="Filmati: "+(films?"sì":"no"); } else if(b.dataset.help) $("help").showModal(); else if(b.dataset.level) play(levelMode(+b.dataset.level));

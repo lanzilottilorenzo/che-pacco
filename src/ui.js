@@ -51,7 +51,7 @@ function choose(filter,helps){
 function pickBox(i){ if(onPick&&onPick.filter(G.boxes[i],i))onPick.res(i); }
 const narrow=matchMedia("(max-width:820px)");
 const person_=i=>$("art").querySelector(`.p[data-i="${i}"]`), pack_=i=>$("art").querySelector(`.pk[data-i="${i}"]`);
-const syncDefs=()=>{ $("defs").innerHTML=FIXED+DEFS; };
+const syncDefs=()=>{ $("defs").innerHTML=FIXED+DEFS+`<filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="#43261a"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>`; };
 function buildScene(arrive){
   document.querySelectorAll(".conf").forEach(x=>x.remove());
   const wide=!narrow.matches; L=LAYOUT[wide?"wide":"tall"];
