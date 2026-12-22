@@ -4,7 +4,11 @@ Il gioco dei pacchi, ma con i parenti. Venti parenti a tavola, venti pacchi con 
 
 È scritto in JavaScript senza librerie. Disegni, animazioni e musica sono fatti dal codice, quindi non ci sono immagini né file audio.
 
-## Provarlo
+**Si gioca qui:** https://lanzilottilorenzo.github.io/che-pacco/
+
+Il sito si aggiorna da solo a ogni modifica di `main`, in pochi minuti.
+
+## Provarlo sul proprio PC
 
 Serve solo [Python](https://www.python.org/downloads/).
 
@@ -48,7 +52,7 @@ Usa un progetto Supabase. `server/classifica-mondiale.sql` crea la tabella e le 
 
 ## Lavorare in due
 
-- `main` è la versione buona, quella che si manda agli amici.
+- `main` è la versione buona: quello che finisce lì va subito online.
 - Ognuno lavora sul suo branch, per esempio `dev-lorenzo`.
 - Quando una modifica funziona, si apre una pull request verso `main` e l'altro la guarda.
 - Prima di iniziare conviene scaricare le novità e avvisarsi su quale file si lavora: molte righe sono lunghe e due modifiche allo stesso punto vanno in conflitto.
