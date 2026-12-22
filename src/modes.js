@@ -152,7 +152,7 @@ const TROPHIES=[
   ["Buon palato","Indovina il Piatto Fortunato",(w,h)=>h.includes("Piatto")&&w>0],["Campione di famiglia","Vinci dieci sfide dei parenti",()=>store.get("won",0)>=10],
   ["Il gran cenone","Supera l'ultimo pranzo della Scalata",()=>levelStars()[11]>0],["Puntuale","Gioca la Sfida del giorno per tre giorni di fila",()=>store.get("day",{}).streak>=3],
   ["Buona forchetta","Scopri 60 piatti",()=>collected().size>=60],["Album completo","Scopri tutti i piatti",()=>collected().size>=DISHES.flat().length],
-  ["Ora del decesso","Trova il premio più alto nel primo pacco che apri",()=>G.log.includes("decesso")],["Strage di famiglia","Apri cinque premi alti di fila",()=>G.log.includes("strage")],
+  ["Ora del decesso","Trova il premio più alto nel primo pacco che apri",()=>G.log.includes("decesso")],["Strage di famiglia","Apri quattro premi alti di fila",()=>G.log.includes("strage")],
   ["Riposa in pace","Tieni il pacco fino alla fine e trovaci meno di 10 €",(w,h)=>h.startsWith("aprendo")&&w<10],["Morto di fame","Vendi il pacco per meno di 100 €",(w,h)=>h.startsWith("vendendo")&&w<100],
   ["Rimorso","Vendi un pacco da almeno 20.000 € a meno di un decimo",(w,h)=>{ const v=G.boxes[G.mine].prize.value; return h.startsWith("vendendo")&&v>=20000&&w*10<v; }],["Sangue freddo","Rifiuta un'offerta di almeno 50.000 €",()=>(G.bigNo||0)>=50000],
   ["Fino alla tomba","Vinci almeno 100.000 € senza vendere il pacco",(w,h)=>h.startsWith("aprendo")&&w>=100000],["Infedele","Cambia pacco due volte nella stessa partita",()=>G.log.filter(x=>x==="cambiato").length>=2],

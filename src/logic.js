@@ -124,7 +124,14 @@ async function call(early){
 }
 
 /* ===== Apertura ===== */
+/* Il caso puro fa anche file di sei pacchi alti. Dopo due uguali di seguito, il prossimo tende a essere dell'altro tipo:
+   vale nei due sensi e scambia solo pacchi chiusi di cui nessuno sa niente. Il pacco del giocatore non si tocca mai. */
+function bilancia(i){
+  const b=G.boxes[i], n=Math.abs(G.fila||0), m=G.mode, side=G.fila>0?"high":"low"; if(n<2||m.seed||m.names||m.party||b.told||b.peek||b.prize.mystery||b.prize.side!==side||!chance([0,0,.4,.75,.9][Math.min(n,4)])) return;
+  const c=others().map(k=>G.boxes[k]).filter(o=>o!==b&&!o.told&&!o.peek&&!o.prize.mystery&&o.prize.side!==side); if(!c.length) return; const o=pick(c); [b.prize,o.prize]=[o.prize,b.prize];
+}
 async function openBox(i,ended){
+  if(!ended) bilancia(i);
   const b=G.boxes[i], p=b.prize, el=pack_(i), kin=KIN[b.who];
   const commit=()=>{ b.open=true; p.gone=true; const al=collected(); if(!al.has(b.name)&&DISHES[reg(b.pw??b.who)].includes(b.name)) store.set("album",[...al,b.name]); b.shown={hi:p.mystery?true:p.side==="high",text:p.mystery&&!ended?"Sorpresa":eur(p.value)}; draw(i); };
   if(!ended){ b.openedBy=!G.auto; if(!G.auto) G.first??=b.who; }
@@ -141,7 +148,7 @@ async function openBox(i,ended){
   if(!p.mystery) mood(i,hi?"x-s":"x-h");
   if(ended) return;
   if(p.mystery){ await surprise(); return; }
-  if(hi) G.lostHigh=p;
+  if(hi) G.lostHigh=p; G.fila=hi?Math.max(0,G.fila||0)+1:Math.min(0,G.fila||0)-1;
   if(p.value>=100000) G.boxes.forEach((o,k)=>{ if(k!==i&&chance(.6)) mood(k,"x-s",1700); });
   if(chance(.65)) bubble(i,react(b.who,hi),1500);
   show(line(p.value===0?"zero":p.value>=100000?"huge":hi?"high":"low",{v:eur(p.value)}),{who:hi?"angry":"happy"});

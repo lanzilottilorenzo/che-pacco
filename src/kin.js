@@ -29,7 +29,7 @@ function whisper(){
 // Dopo l'apertura: chi aveva parlato viene smascherato, e scattano gli effetti del carattere
 async function afterOpen(i){
   const b=G.boxes[i], w=b.who, n=NATURE[w], p=b.prize;
-  if(!p.mystery){ if(!G.opened&&p.value>=G.topHigh) G.log.push("decesso"); G.hiRun=p.side==="high"?(G.hiRun||0)+1:0; if(G.hiRun>=5) G.log.push("strage"); } G.opened=(G.opened||0)+1;
+  if(!p.mystery){ if(!G.opened&&p.value>=G.topHigh) G.log.push("decesso"); G.hiRun=p.side==="high"?(G.hiRun||0)+1:0; if(G.hiRun>=4) G.log.push("strage"); } G.opened=(G.opened||0)+1;
   if(b.told&&!p.mystery){ const ok=(b.told==="basso")===(p.side==="low"); if(TALKERS.includes(n)) learn(w); bubble(i,pick(TELL[ok?(n==="bugia"?"sincero":"giusto"):n==="vero"?"svista":"sbagliato"]),2000); }
   for(const j of others()){ const o=G.boxes[j]; if(NATURE[o.who]==="permaloso"&&RIVAL[o.who]===w&&!o.sulk&&chance(.75)){ o.sulk=true; learn(o.who,2); mood(j,"x-a",3000); bubble(j,`Prima ${KIN[w].n}? Il mio adesso non lo apri.`,3000); draw(); await sleep(1900); } }
   if((n==="iella"||n==="fortuna")&&!G["did"+w]&&chance(.5)){
