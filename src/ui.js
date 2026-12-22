@@ -84,10 +84,10 @@ function draw(just=-1){
     const el=pack_(i), p=person_(i), s=L.seats[i], can=!!onPick&&onPick.filter(b,i), me=i===G.mine, dim=G.dim?.has(i);
     const [x,y,k]=me?L.mine:[s.bx,s.by,s.bs];
     el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k})`;
-    el.setAttribute("class","pk"+(can?" can":"")+(me?" mine":"")+(b.open?" open "+(b.shown.hi?"hi":"lo"):"")+(i===just?" just":"")+(b.peek&&!b.open?" pk-peek":"")+(b.peek==="spiccioli"?"":" rich")+(dim?" dim":""));
+    el.setAttribute("class","pk"+(can?" can":"")+(me?" mine":"")+(b.open?" open "+(b.shown.hi?"hi":"lo"):"")+(i===just?" just":"")+((b.peek||b.told)&&!b.open?" pk-peek":"")+(b.peek?b.peek==="spiccioli"?"":" rich":b.told?" told":"")+(b.sulk&&!b.open?" sulk":"")+(dim?" dim":""));
     can?el.setAttribute("tabindex","0"):el.removeAttribute("tabindex");
     p.classList.toggle("can",can); p.classList.toggle("dim",!!dim); p.classList.remove("hot");
-    el.querySelector(".pt").textContent=b.peek||"";
+    el.querySelector(".pt").textContent=b.peek||(b.told?`«${b.told}»`:"");
     if(b.open) el.querySelector(".amt").textContent=b.shown.text;
     el.setAttribute("aria-label",`Pacco ${i+1}, ${b.name}, di ${KIN[b.who].n}${b.open?", aperto: "+b.shown.text:""}${me?", il tuo":""}`);
   });

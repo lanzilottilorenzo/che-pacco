@@ -103,16 +103,16 @@ function person(o){
   P(head,skinG(sk))+P(head,"url(#sideShade)")+both(s=>E(s*15,11,7,4.6,"#e2473a",`opacity="${o.f?.3:.2}"`))+
   (o.old?S("M-12 -18C-5 -20 5 -20 12 -18M-9 -22.500C-4 -24 4 -24 9 -22.500",ln,1,'opacity=".45"')+both(s=>S(`M${s*19} -1l${s*4} -2M${s*19} 2l${s*4} 1M${s*9} 11C${s*13} 14 ${s*14} 18 ${s*13} 21`,ln,1,'opacity=".5"')):"")+
   BEARD[o.beard||"none"](o.hair,w,h)+
-  `<g class="e0">${both(eye)}</g><g class="lid">${both(s=>E(s*10.5,-1,6.8,6.8,dark(sk,.07))+S(`M${s*10.5-6} 1C${s*10.5-3} 4 ${s*10.5+3} 4 ${s*10.5+6} 1`,ln,1.8))}</g>`+
+  `<g class="face"><g class="e0">${both(eye)}</g><g class="lid">${both(s=>E(s*10.5,-1,6.8,6.8,dark(sk,.07))+S(`M${s*10.5-6} 1C${s*10.5-3} 4 ${s*10.5+3} 4 ${s*10.5+6} 1`,ln,1.8))}</g>`+
   `<g class="eh">${both(s=>S(`M${s*10.5-6} 1C${s*10.5-4} -6 ${s*10.5+4} -6 ${s*10.5+6} 1`,ln,2.6))}</g>`+
   both(s=>`<g class="br br${s<0?"l":"r"}">${S(`M${s*4.500} -10.500C${s*9} -14.500 ${s*14} -14 ${s*17.500} -9.500`,brow,o.f?2.4:3.8)}</g>`)+
   P(`M${-1.500*n} 0C${-3*n} 7 ${-6.500*n} 9 ${-5*n} 13C${-2*n} 16 ${3*n} 16 ${5.500*n} 13C${7*n} 9 ${3*n} 7 ${1.500*n} 0Z`,skinG(lite(sk,.07)))+S(`M${-5*n} 13C${-2*n} 16 ${3*n} 16 ${5.500*n} 12.500`,ln,1.3,'opacity=".7"')+E(-.5,9,1.7*n,2.4*n,"#fff",'opacity=".32"')+
   `<g class="m0">${o.f?P("M-9 19.500C-3 19 3 19 9 19.500C4 27 -4 27 -9 19.500Z",o.lips||"#b93a3f")+S("M-9.500 19C-4 22.500 4 22.500 9.500 19",dark("#b93a3f",.4),1):S("M-9.500 19.500C-4 26 4.500 26 10 19",dark(sk,.62),2.3)}</g>`+
   `<g class="mh">${P("M-11 18C-4 20 4 20 11 18C10 30 -10 30 -11 18Z","#6d1a20",`stroke="${ln}" stroke-width="1"`)}${P("M-9.500 19.500C-4 21 4 21 9.500 19.500L9 22.500C4 24 -4 24 -9 22.500Z","#fffaf0")}${E(0,26,5,2.2,"#e2656b")}</g>`+
   `<g class="ms">${S("M-7 25C-3 20 3 20 7 25",dark(sk,.62),2.4)}</g><g class="mm">${S("M-7 22C0 25 6 23 11 17",dark(sk,.62),2.4)}</g>`+
-  MUST[o.must||"none"](o.hair)+hf+
-  (o.glasses?both(s=>`<rect x="${s*11-8.5}" y="-8" width="17" height="15" rx="${o.glasses==="round"?7.5:4}" fill="#cfe6ea" fill-opacity=".22" stroke="${o.gcol||"#3a2418"}" stroke-width="2"/>`+S(`M${s*11-4} 2l5 -6`,"#fff",1.3,'opacity=".7"'))+S("M-2.500 -2C-1 -3.500 1 -3.500 2.500 -2",o.gcol||"#3a2418",2):"")+
-  HAT[o.hat||"none"](o.hatC,w,h)+(o.over||"")+`</g>`;
+  MUST[o.must||"none"](o.hair)+"</g>"+hf+`<g class="face">`+
+  (o.glasses?both(s=>`<rect x="${s*11-8.5}" y="-8" width="17" height="15" rx="${o.glasses==="round"?7.5:4}" fill="#cfe6ea" fill-opacity=".22" stroke="${o.gcol||"#3a2418"}" stroke-width="2"/>`+S(`M${s*11-4} 2l5 -6`,"#fff",1.3,'opacity=".7"'))+S("M-2.500 -2C-1 -3.500 1 -3.500 2.500 -2",o.gcol||"#3a2418",2):"")+"</g>"+
+  hatOf(o,w,h)+overOf(o)+`</g>`;
 }
 
 /* ===== I parenti, nello stesso ordine delle righe dei piatti ===== */
@@ -136,7 +136,7 @@ const KIN=[
   {n:"Zio Rocco",say:"Io non parlo, osservo.",skin:"#bd7f54",hair:"#2a1c18",style:"short",must:"thick",beard:"stubble",hat:"coppola",hatC:"#3d3436",wear:"vest",top:"#efe6d6",vestC:2,nose:1.2,j:.9},
   {n:"Cugino Mimmo",say:"Piccante, il mio!",skin:"#b0744a",hair:"#1c1210",style:"curls",beard:"full",must:"thick",wear:"tee",top:"#f2ede2",extra:"chili",bw:52,w:27,j:.86},
   {n:"Zia Carmela",say:"Che spettacolo, signori!",f:1,skin:"#c98c62",hair:"#17100f",style:"long",hat:"flower",wear:"floral",top:"#e08a1e",ring:6,extra:"gold",lips:"#b51d2c",w:25},
-  {n:"Nonno Efisio",say:"Piano piano si apre tutto.",skin:"#c78a60",hair:"#ece8e0",style:"none",must:"curl",beard:"stubble",hat:"berritta",wear:"vest",top:"#fbf6ea",vestC:3,extra:"silver",old:1,nose:1.2,brow:"#d8d2c8"}
+  {n:"Nonno Mirko",say:"Piano piano si apre tutto.",skin:"#c78a60",hair:"#ece8e0",style:"none",must:"curl",beard:"stubble",hat:"berritta",wear:"vest",top:"#fbf6ea",vestC:3,extra:"silver",old:1,nose:1.2,brow:"#d8d2c8"}
 ];
 const VESTS=["","#8a2f2a","#5a4632","#2b2630"];
 for(const k of KIN){ if(k.vestC){ const c=VESTS[k.vestC]; k.wearC=c; } }
@@ -155,11 +155,11 @@ function wrapName(t){
   return best.slice(1);
 }
 function parcel(i,name,who){
-  const tw=TWINE[who%5], k=["#c8925a","#cf9c62","#bd874f"][who%3], L=wrapName(name), fs=Math.min(12.5,72/(Math.max(1,...L.map(x=>x.length))*.56)).toFixed(1);
+  const W=wrapOf(who), tw=W?.tw||TWINE[who%5], k=W?.k||["#c8925a","#cf9c62","#bd874f"][who%3], L=wrapName(name), fs=Math.min(12.5,72/(Math.max(1,...L.map(x=>x.length))*.56)).toFixed(1);
   const lab=(y,s,fill)=>L.map((t,n)=>`<text x="0" y="${y+(n-(L.length-1)/2)*s*1.02+s*.35}" font-size="${s}" fill="${fill}">${t}</text>`).join("");
   const front=P("M-43 -44L43 -44L42 0L-42 0Z",slope(k));
   return E(0,1,52,8,"url(#shadow)")+
-  `<g class="shut">${front}<g class="leak">${E(0,-50,50,24,"url(#glow)")}</g><g class="lid2">${P("M-43 -44L43 -44L35 -60L-35 -60Z",slope(lite(k,.2)))}${S("M-43 -44L43 -44",lite(k,.45),1.2)}${P("M-7 -60L7 -60L8.500 -44L-8.500 -44Z","#ecd2a4",'opacity=".75"')}</g>`+
+  `<g class="shut">${front}<g class="leak">${E(0,-50,50,24,"url(#glow)")}</g><g class="lid2">${P("M-43 -44L43 -44L35 -60L-35 -60Z",slope(lite(k,.2)))}${S("M-43 -44L43 -44",lite(k,.45),1.2)}${P("M-7 -60L7 -60L8.500 -44L-8.500 -44Z","#ecd2a4",'opacity=".75"')}</g>${W?.d||""}`+
     '<g class="twine">'+S("M-42.500 -22L42.500 -22M0 -44L0 0M0 -60L0 -44",tw,2.4)+S("M-42.500 -21L42.500 -21","#fff",.8,'opacity=".5" stroke-dasharray="3 3"')+
     S("M0 -52C-12 -64 -19 -54 0 -52C12 -64 19 -54 0 -52M0 -52L-9 -46M0 -52L9 -46",tw,2.6)+"</g>"+
     `<g transform="rotate(${[-1.6,1.2,-.7,1.8][who%4]} 0 -20)"><rect x="-38" y="-35" width="76" height="31" rx="2" fill="#4a2c12" opacity=".25" transform="translate(1 2)"/><rect x="-38" y="-35" width="76" height="31" rx="2" fill="#fff6e2"/><rect x="-36" y="-33" width="72" height="27" rx="1" fill="none" stroke="${tw}" stroke-width="1" stroke-dasharray="4 2.500"/>${lab(-19.5,Number(fs),"#2b1d12")}</g>`+
@@ -181,22 +181,6 @@ const LAYOUT={
     seats:[...Array.from({length:4},(_,i)=>({x:95+70*i,y:76,bx:95+70*i,by:172,s:.78,bs:.76,side:"t"})),
       ...[-1,1].flatMap(d=>Array.from({length:8},(_,k)=>{const y=206+k*61,e=74-14*(y-128)/640,X=v=>d<0?v:400-v;return {x:X(e-28),y,bx:X(e+38),by:y+44,s:.7,bs:.74,side:d<0?"l":"r"};}))]}
 };
-function room(L,wide){
-  const {W,H}=L, [tl,tr,br,bl,ty,by]=L.table, wall=wide?250:140;
-  let s=`<rect width="${W}" height="${H}" fill="#7a3f27"/>`;
-  s+=seq(wide?9:12,r=>seq(2,k=>`<rect x="${k?W-(wide?190:100)+(r%2)*24:-24+(r%2)*24}" y="${wall+r*54}" width="${wide?190:100}" height="52" fill="${r%2?"#8c4a2e":"#94532f"}" opacity=".8"/>`));
-  s+=`<rect width="${W}" height="${wall}" fill="#3a7566"/>`+seq(Math.ceil(W/52),i=>`<rect x="${i*52}" width="26" height="${wall}" fill="#437f6f"/>`+P(`M${i*52+13} 34c-7 8 -7 14 0 20c7 -6 7 -12 0 -20Z`,"#e8c778",'opacity=".28"')+P(`M${i*52+39} 84c-7 8 -7 14 0 20c7 -6 7 -12 0 -20Z`,"#e8c778",'opacity=".28"'));
-  s+=`<rect y="${wall-70}" width="${W}" height="70" fill="${slope("#6b4027")}"/><rect y="${wall-74}" width="${W}" height="7" fill="#8f5a36"/>`;
-  if(wide){
-    s+=`<g><rect x="40" y="18" width="118" height="112" rx="4" fill="${slope("#8f5a36")}"/><rect x="49" y="27" width="100" height="94" fill="url(#sky)"/>${C(124,48,11,"#fff0c2")}${P("M49 104L66 84L78 96L92 70L112 98L126 86L149 106L149 121L49 121Z","#27324f")}${[[60,108],[74,110],[98,106],[118,110],[134,112]].map(([x,y])=>`<rect x="${x}" y="${y}" width="4" height="5" fill="#ffcf62"/>`).join("")}${S("M99 27L99 121M49 74L149 74","#8f5a36",5)}${P("M36 14C60 40 58 84 40 134L28 134L28 14Z",slope("#b8402c"))}${P("M162 14C138 40 140 84 158 134L170 134L170 14Z",slope("#b8402c"))}<rect x="24" y="9" width="150" height="8" rx="4" fill="#c9973f"/></g>`;
-    s+=`<g><rect x="872" y="70" width="140" height="9" rx="2" fill="${slope("#8f5a36")}"/>${[[886,"#4d7a3a"],[906,"#7a2433"],[926,"#c98f2b"]].map(([x,c])=>P(`M${x-7} 70L${x-7} 46C${x-7} 40 ${x-3} 38 ${x-3} 32L${x-3} 24L${x+3} 24L${x+3} 32C${x+3} 38 ${x+7} 40 ${x+7} 46L${x+7} 70Z`,ball(c))+`<rect x="${x-6}" y="50" width="12" height="11" fill="#fff2d8"/>`).join("")}${E(966,64,21,6,ball("#e8dcc4"))}${E(966,54,17,10,ball("#dc8a2e"))}${C(957,48,8,ball("#e39a34"))}${C(973,47,8,ball("#d97a24"))}</g>`;
-    s+=[[232,"#e8c08a"],[770,"#b9cbb6"]].map(([x,c],n)=>`<rect x="${x-26}" y="16" width="56" height="50" rx="3" fill="${slope("#c9973f")}"/><rect x="${x-20}" y="22" width="44" height="38" fill="${c}"/>${n?P(`M${x-20} 60L${x-6} 38L${x+4} 50L${x+12} 42L${x+24} 60Z`,"#5a7d62"):C(x-4,40,6,"#8a5a3a")+C(x+9,40,6,"#c98a5e")+P(`M${x-14} 60C${x-12} 46 ${x+4} 46 ${x+5} 60ZM${x} 60C${x+1} 47 ${x+17} 47 ${x+19} 60Z`,"#4a2c3a")}`).join("");
-  }
-  s+=`<rect width="${W}" height="${H}" fill="url(#lamp)"/>`;
-  const X=W/2, z=wide?1:.7;
-  s+=`<g transform="translate(${X} 0) scale(${z})">${S("M0 0L0 14","#2b1d12",3)}${P("M-12 14L12 14L44 46C20 54 -20 54 -44 46Z",ball("#d9442c"))}${E(0,47,43,6.5,"#ffe9a8")}${C(0,50,8,"#fffbe6")}</g>`;
-  return s;
-}
 function table(L,wide){
   const [tl,tr,br,bl,ty,by]=L.table, nx=wide?26:12, ny=wide?17:26, pv=v=>v/(v+(1-v)*(wide?1.7:1.25));
   const pt=(u,v)=>{const t=pv(v),l=tl+(bl-tl)*t,r=tr+(br-tr)*t;return `${(l+(r-l)*u).toFixed(1)} ${(ty+(by-ty)*t).toFixed(1)}`;};
@@ -204,8 +188,9 @@ function table(L,wide){
   let cols="",rows="";
   for(let i=0;i<nx;i+=2) cols+=cell(i/nx,0,(i+1)/nx,1);
   for(let k=0;k<ny;k+=2) rows+=cell(0,k/ny,1,Math.min(1,(k+1)/ny));
-  const all=cell(0,0,1,1);
-  let s=`<path d="${all}" fill="#1c0b0b" opacity=".45" transform="translate(0 9)" stroke="#1c0b0b" stroke-width="14"/>`+P(all,"#fff3df")+P(cols,"#cf3a2c",'opacity=".52"')+P(rows,"#cf3a2c",'opacity=".52"')+P(all,"url(#cloth)")+S(`M${pt(0,1)}L${pt(0,0)}L${pt(1,0)}L${pt(1,1)}`,"#fff8ea",5)+S(`M${pt(0,1)}L${pt(0,0)}L${pt(1,0)}L${pt(1,1)}`,"#d9b98a",2,'stroke-dasharray="1 6"');
+  const all=cell(0,0,1,1), [ca,cb,cp,cm]=clothOf(); let motif="";
+  if(cp==="motif"){ const nu=wide?13:7, nv=wide?9:14; for(let k=0;k<nv;k++) for(let i=0;i<nu;i++){ const v=(k+.5)/nv, [x,y]=pt((i+(k%2?.75:.25))/nu,v).split(" "); motif+=cm(+x,+y,(wide?.72:.6)+v*.45); } motif=`<g opacity=".85">${motif}</g>`; }
+  let s=`<path d="${all}" fill="#1c0b0b" opacity=".45" transform="translate(0 9)" stroke="#1c0b0b" stroke-width="14"/>`+P(all,ca)+(cp==="motif"?motif:P(cols,cb,'opacity=".52"')+(cp==="check"?P(rows,cb,'opacity=".52"'):""))+P(all,"url(#cloth)")+S(`M${pt(0,1)}L${pt(0,0)}L${pt(1,0)}L${pt(1,1)}`,"#fff8ea",5)+S(`M${pt(0,1)}L${pt(0,0)}L${pt(1,0)}L${pt(1,1)}`,"#d9b98a",2,'stroke-dasharray="1 6"');
   if(wide){
     s+=`<g class="props">`;
     s+=`<g transform="translate(318 676)">${E(4,0,30,7,"url(#shadow)")}${P("M-20 -10C-20 -40 -7 -46 -6 -66L-6 -84L6 -84L6 -66C7 -46 20 -40 20 -10C20 2 -20 2 -20 -10Z",ball("#3f6b3a"))}${P("M-20.500 -12C-21 -32 -15 -36 -11 -42C-4 -38 4 -38 11 -42C15 -36 21 -32 20.500 -12C20 3 -20 3 -20.500 -12Z",ball("#d9ab5c"))}${S("M-18 -24C-6 -19 6 -19 18 -24M-20 -13C-6 -8 6 -8 20 -13M-8 -39L-10 0M8 -39L10 0","#a87b35",1.3)}<rect x="-6.500" y="-88" width="13" height="9" rx="2" fill="#8a2433"/></g>`;

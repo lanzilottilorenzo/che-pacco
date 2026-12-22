@@ -1,5 +1,5 @@
 /* ===== L'amico al tuo fianco ===== */
-const NANDO={n:"Nando",skin:"#e3ab82",hair:"#7a4526",style:"curls",beard:"stubble",glasses:"round",gcol:"#5a3420",wear:"suit",top:"#c78a1f",pocket:"#2f6b5e",eye:"#4b7a4a",j:.8,bw:48};
+const NANDO={n:"Dani",skin:"#e3ab82",hair:"#7a4526",style:"curls",beard:"stubble",glasses:"round",gcol:"#5a3420",wear:"suit",top:"#c78a1f",pocket:"#2f6b5e",eye:"#4b7a4a",j:.8,bw:48};
 const DREAMS=[["Un viaggio lontano","il viaggio",8000],["Una macchina nuova","la macchina",22000],["Rifare la cucina","la cucina",15000],["Una casa tutta mia","la casa",150000],["Una festa enorme","la festa",5000],["Smettere di lavorare","la pensione anticipata",250000],["Una barca","la barca",60000],["Un motorino","il motorino",3000]];
 const nando=m=>$("nando").setAttribute("class",MOOD[m]||"");
 function palOffer(o,ev){
@@ -44,20 +44,38 @@ async function spotlight(i,commit,mine){
 
 /* ===== Filmati prima della partita ===== */
 const FW=1040, FH=585;
-function full(o,carry){ // figura intera: la testa è in (0,0), i piedi a circa 190
-  const pants=o.pants||["#39343f","#4a3a30","#2f3d4c"][o.n.length%3], bw=o.bw||(o.f?42:47), leg=s=>`<g class="leg ${s<0?"l":"r"}">${S(`M${s*15} 104L${s*15} 174`,o.f?o.skin:pants,o.f?10:19)}${E(s*18,181,13,7,ball("#2b1a16"))}</g>`;
-  const arm=s=>carry?S(`M${s*(bw-6)} 68L${s*(bw+3)} 98L${s*35} 118`,dark(o.top,.12),13)+C(s*35,120,7.5,skinG(o.skin)):`<g class="side ${s<0?"l":"r"}">${S(`M${s*(bw-7)} 68L${s*(bw+5)} 98L${s*(bw+3)} 122`,dark(o.top,.12),13)}${C(s*(bw+3),129,7.5,skinG(o.skin))}</g>`;
-  return `<g class="fig">${E(0,187,46,8,"url(#shadow)")}<g class="legs">${both(leg)}${o.f?P(`M-36 92L36 92L49 154C16 164 -16 164 -49 154Z`,slope(o.top)):P("M-35 92L35 92L31 124L-31 124Z",slope(pants))}</g>${person(o)}${carry?`<g transform="translate(0 140) scale(.82)" class="held"><g class="in">${parcel(o.k??3,"",o.k??3)}</g></g>`:""}${both(arm)}</g>`;
+function full(o,carry){ // figura intera: testa in (0,0), piedi a 187
+  const pants=o.pants||["#39343f","#4a3a30","#2f3d4c"][o.n.length%3], bw=o.bw||(o.f?42:47), top=dark(o.top,.12);
+  const leg=s=>{ const c=o.f?skinShade(o.skin,s):s<0?dark(pants,.14):pants, w=o.f?11:19; return `<g class="hip" data-s="${s}" transform="translate(${s*14} 104)"><g class="th">${S("M0 0L0 37",c,w)}<g transform="translate(0 37)"><g class="sh">${S("M0 0L0 33",c,w-2)}<g transform="translate(0 33)"><g class="ft">${P("M-10 1C-10 -5 8 -6 13 2C18 5 17 12 12 12L-9 12C-12 11 -12 5 -10 1Z",ball("#2b1a16"),s<0?'class="shoe" transform="scale(-1 1)"':'class="shoe"')}</g></g></g></g></g></g>`; };
+  const arm=s=>carry?S(`M${s*(bw-6)} 68L${s*(bw+3)} 98L${s*35} 118`,top,13)+C(s*35,120,7.5,skinG(o.skin)):`<g class="side" transform="translate(${s*(bw-9)} 68)"><g class="ua" data-s="${s}">${S(`M0 0L${s*9} 30`,top,13)}<g transform="translate(${s*9} 30)"><g class="fa">${S(`M0 0L${-s*2} 25`,top,12)}${C(-s*2,32,7.5,skinG(o.skin))}</g></g></g></g>`;
+  return `${E(0,187,44,7,"url(#shadow)")}<g class="fig"><g class="legs">${both(leg)}${o.f?P("M-36 90L36 90L46 148C16 157 -16 157 -46 148Z",slope(o.top)):P("M-35 92L35 92L29 122L-29 122Z",slope(pants))}</g>${person(o)}${o.f?"":`<rect x="-36" y="95" width="72" height="8" rx="3" fill="#33211c"/><rect x="-6" y="94" width="12" height="10" rx="2" fill="#d9b25a"/>`}${carry?`<g class="held"><g transform="translate(0 140) scale(.82)"><g class="in">${parcel(o.k??3,"",o.k??3)}</g></g></g>`:""}${both(arm)}</g>`;
+}
+const PAV=`<rect y="250" width="1040" height="340" fill="${slope("#8c4a2e")}"/><rect y="250" width="1040" height="14" fill="#000" opacity=".18"/>${[306,372,450,538].map(y=>S(`M0 ${y}L1040 ${y}`,"#5f301d",2,'opacity=".5"')).join("")}`;
+const skinShade=(c,s)=>s<0?dark(c,.1):c;
+/* Un passo intero: angoli di coscia, ginocchio e piede. La fase dipende dalla strada fatta, così i piedi non scivolano. */
+const STEP={ th:[[0,-26],[.12,-20],[.3,0],[.5,24],[.62,14],[.76,-14],[.9,-29]], sh:[[0,3],[.12,13],[.3,4],[.5,14],[.62,50],[.76,50],[.9,10]], ft:[[0,-2],[.12,6],[.3,-4],[.5,-14],[.62,-24],[.76,-24],[.9,0]] };
+function cyc(k,p){ p=((p%1)+1)%1; const n=k.length; let i=n-1; while(i>0&&k[i][0]>p) i--; const at=j=>{ const q=((j%n)+n)%n; return [k[q][0]+Math.floor(j/n),k[q][1]]; }, [a,b,c,d]=[at(i-1),at(i),at(i+1),at(i+2)], u=(p-b[0])/(c[0]-b[0]), m1=(c[1]-a[1])/(c[0]-a[0])*(c[0]-b[0]), m2=(d[1]-b[1])/(d[0]-b[0])*(c[0]-b[0]), u2=u*u, u3=u2*u; return (2*u3-3*u2+1)*b[1]+(u3-2*u2+u)*m1+(3*u2-2*u3)*c[1]+(u3-u2)*m2; }
+function pose(n,p,amp,dir){
+  const set=(e,v)=>e&&e.setAttribute("transform",v), rad=Math.PI/180, hips=n.querySelectorAll(".hip"); let reach=0;
+  n.querySelectorAll(".face").forEach(f=>set(f,`translate(${(dir*5*amp).toFixed(2)} 0)`));
+  if(!hips.length){ set(n.querySelector(".pinw"),`translate(0 ${(-Math.abs(Math.sin(p*Math.PI*2))*7*amp).toFixed(2)}) rotate(${(Math.sin(p*Math.PI*2)*2*amp).toFixed(2)})`); return; }
+  hips.forEach(h=>{ const s=+h.dataset.s, q=p+(s<0?.5:0), t=cyc(STEP.th,q)*amp, k=cyc(STEP.sh,q)*amp, f=cyc(STEP.ft,q)*amp; reach=Math.max(reach,37*Math.cos(t*rad)+33*Math.cos((t+k)*rad));
+    set(h,`translate(${(s*(14-8*amp)).toFixed(2)} 104)`); set(h.querySelector(".th"),`rotate(${(dir*t).toFixed(2)})`); set(h.querySelector(".sh"),`rotate(${(dir*k).toFixed(2)})`); set(h.querySelector(".ft"),`rotate(${(dir*f).toFixed(2)})`); set(h.querySelector(".shoe"),`scale(${amp>.05?dir:s} 1)`); });
+  n.querySelectorAll(".ua").forEach(a=>{ const w=cyc(STEP.th,p+(+a.dataset.s<0?0:.5))*amp*.75; set(a,`rotate(${(dir*w).toFixed(2)})`); set(a.querySelector(".fa"),`rotate(${(-dir*(14+w*-.4)*amp).toFixed(2)})`); });
+  const drop=70-reach; set(n.querySelector(".fig"),`translate(0 ${drop.toFixed(2)}) rotate(${(dir*1.8*amp+Math.sin(p*Math.PI*2)*.9*amp).toFixed(2)} 0 187)`); set(n.querySelector(".held"),`translate(0 ${(-drop*.5).toFixed(2)})`);
 }
 KIN.forEach((k,i)=>k.k=i);
 const BG={
-  fuori:()=>`<rect width="1040" height="585" fill="url(#day)"/>${C(180,120,46,"#fff3c4")}${E(260,90,70,18,"#fff",'opacity=".75"')}${E(310,78,50,20,"#fff",'opacity=".75"')}${E(620,70,80,16,"#fff",'opacity=".6"')}
-    ${P("M0 360C140 270 280 280 420 340C560 270 700 290 1040 330L1040 585L0 585Z",slope("#7ba45a"))}${P("M0 420C200 370 420 390 1040 400L1040 585L0 585Z",slope("#8fb663"))}
-    ${P("M-20 520C250 470 520 470 760 478L1040 478L1040 585L-20 585Z",slope("#d9b98a"))}
-    ${[70,150,560].map((x,i)=>P(`M${x} 400C${x-26} 330 ${x-10} 250 ${x} 200C${x+10} 250 ${x+26} 330 ${x} 400Z`,ball("#3d6b3f"))+`<rect x="${x-3}" y="396" width="6" height="24" fill="#5d3720"/>`).join("")}
-    <rect x="690" y="150" width="350" height="336" fill="${slope("#eec48d")}"/>${P("M660 160L865 60L1080 160L1080 176L660 176Z",slope("#b8492e"))}${seq(8,i=>{ const x=715+i*42; return S(`M${x} 172L${x} ${(x<865?160-(x-660)*.488:60+(x-865)*.465)+6}`,"#8f3420",2,'opacity=".35"'); })}
-    ${[730,960].map(x=>`<rect x="${x}" y="220" width="62" height="78" rx="3" fill="#6b4027"/><rect x="${x+6}" y="226" width="50" height="66" fill="#ffd98a"/><rect x="${x-18}" y="216" width="20" height="86" fill="${slope("#2f6b5e")}"/><rect x="${x+60}" y="216" width="20" height="86" fill="${slope("#2f6b5e")}"/><rect x="${x-6}" y="298" width="74" height="16" rx="3" fill="${slope("#a4552f")}"/>${seq(5,i=>C(x+4+i*14,296,8,i%2?"#d9442c":"#e8627a")+C(x+10+i*13,302,6,"#4d8a45"))}`).join("")}
-    <rect x="828" y="256" width="104" height="230" rx="50" fill="#8a5230"/><rect x="838" y="266" width="84" height="220" rx="42" fill="#3a1f18"/><rect x="838" y="266" width="84" height="220" rx="42" fill="url(#glow)" opacity=".7"/>`,
+  fuori:({neve,sera}={})=>`<rect width="1040" height="585" fill="${neve?slope("#8fa9c9"):sera?slope("#f0b98a"):"url(#day)"}"/>${C(170,120,44,neve?"#fffaf0":"#fff3c4")}${[[290,86,74,17],[338,74,46,19],[520,120,70,15]].map(([x,y,a,b])=>E(x,y,a,b,"#fff",'opacity=".7"')).join("")}
+    ${P("M0 370C150 280 300 300 440 350C580 290 760 310 1040 340L1040 585L0 585Z",slope(neve?"#cfdce8":"#7ba45a"))}${P("M0 430C220 385 460 400 1040 415L1040 585L0 585Z",slope(neve?"#e9f0f6":"#8fb663"))}${P("M-20 500C260 480 560 478 1060 478L1060 600L-20 600Z",slope(neve?"#f4f8fb":"#d9b98a"))}
+    ${[90,175,470].map(x=>P(`M${x} 440C${x-30} 360 ${x-11} 270 ${x} 215C${x+11} 270 ${x+30} 360 ${x} 440Z`,ball(neve?"#4a7568":"#3d6b3f"))).join("")}
+    <rect x="610" y="165" width="430" height="315" fill="${slope("#eec48d")}"/><rect x="610" y="440" width="430" height="40" fill="${slope("#c99a68")}"/>
+    <rect x="746" y="196" width="148" height="284" rx="4" fill="${slope("#8a5230")}"/><rect x="760" y="208" width="120" height="270" fill="${slope("#ffe0a0")}"/><rect x="760" y="380" width="120" height="66" fill="#d99c5c"/><rect x="760" y="376" width="120" height="6" fill="#b87840"/><rect x="760" y="444" width="120" height="34" fill="#a4683c"/>
+    <rect x="818" y="262" width="40" height="32" fill="#c9973f"/><rect x="823" y="267" width="30" height="22" fill="#8fb6a5"/>${C(820,216,9,"#fffbe6")}${E(820,250,62,48,"#fff6d0",'opacity=".45"')}
+    ${P("M760 208L790 224L790 464L760 478Z",slope("#2f6b5e"))}${C(783,350,4,"#f0c66a")}<rect x="738" y="478" width="164" height="13" rx="3" fill="${slope("#cfc4b4")}"/>
+    <rect x="640" y="236" width="76" height="92" rx="3" fill="#6b4027"/><rect x="648" y="244" width="60" height="76" fill="#ffd98a"/>${S("M678 244L678 320M648 282L708 282","#6b4027",4)}<rect x="634" y="326" width="88" height="15" rx="3" fill="${slope("#a4552f")}"/>${seq(6,i=>C(642+i*14,322,8,i%2?"#d9442c":"#4d8a45"))}
+    ${P("M572 182L825 66L1078 182L1078 200L572 200Z",slope("#b8492e"))}${neve?P("M572 182L825 66L1078 182C1010 168 990 172 940 146C900 140 870 112 825 104C780 112 750 142 706 146C660 172 640 168 572 182Z","#fff"):""}
+    ${neve?seq(26,i=>C(i*131%1040,0,2.2+i%3,"#fff",`class="snow" style="--d:${-(i*.37%7).toFixed(2)}s;--t:${5+i%5}s"`)):""}`,
   cucina:()=>`<rect width="1040" height="585" fill="#f0d9ac"/>${seq(7,r=>seq(18,c=>`<rect x="${c*60-20+(r%2)*30}" y="${r*46}" width="57" height="43" rx="3" fill="${(r+c)%5===0?"#8fb9c4":"#fbf0d8"}"/>`))}<rect width="1040" height="585" fill="url(#lamp)" opacity=".7"/>
     <rect x="90" y="60" width="170" height="150" rx="5" fill="${slope("#8f5a36")}"/><rect x="101" y="71" width="148" height="128" fill="url(#day)"/>${S("M175 71L175 199M101 135L249 135","#8f5a36",7)}${P("M84 56C130 90 120 130 96 160L84 160ZM266 56C220 90 230 130 254 160L266 160Z",slope("#d9442c"))}
     <rect x="620" y="96" width="330" height="12" rx="3" fill="${slope("#8f5a36")}"/>${[650,700,750,800,850,905].map((x,i)=>i%2?P(`M${x-17} 96L${x-20} 58L${x+20} 58L${x+17} 96Z`,ball(["#b8402c","#e8a13a","#4d8a45"][i%3]))+`<rect x="${x-21}" y="52" width="42" height="8" rx="3" fill="#6b4027"/>`:S(`M${x} 108L${x} 140`,"#6b4027",3)+E(x,158,17,20,ball(["#c98f5b","#8d9aa5","#c4552f"][i%3]))).join("")}
@@ -83,62 +101,51 @@ function makeFilm(){
   F.wait=ms=>new Promise(r=>setTimeout(()=>F.dead?0:r(),ms*(speed||1)));
   F.cap=t=>{ $("fCap").textContent=t; };
   F.bg=h=>{ art.innerHTML=`<g>${h}</g>`; };
-  F.add=(h,x,y,s=1,cls="")=>{ const g=document.createElementNS("http://www.w3.org/2000/svg","g"), n=document.createElementNS("http://www.w3.org/2000/svg","g"); n.setAttribute("class",cls); n.innerHTML=h; g.append(n); art.append(g); syncDefs();
+  F.clip=x=>{ const g=document.createElementNS("http://www.w3.org/2000/svg","g"); g.innerHTML=`<clipPath id="fclip"><rect x="-200" y="-200" width="${x+200}" height="1000"/></clipPath>`; g.setAttribute("clip-path","url(#fclip)"); art.append(g); return g; };
+  F.add=(h,x,y,s=1,cls="",box=art)=>{ const g=document.createElementNS("http://www.w3.org/2000/svg","g"), n=document.createElementNS("http://www.w3.org/2000/svg","g"); n.setAttribute("class",cls); n.innerHTML=`<g class="pinw">${h}</g>`; g.append(n); box.append(g); syncDefs();
     const A={g,n,x,y,s,r:0,o:1, put(){ g.style.transform=`translate(${A.x}px,${A.y}px) rotate(${A.r}deg) scale(${A.s})`; g.style.opacity=A.o; },
       to(p,ms=600,e="ease-in-out"){ g.getBoundingClientRect(); g.style.transition=`transform ${ms*speed}ms ${e},opacity ${ms*speed}ms`; Object.assign(A,p); A.put(); return F.wait(ms); },
-      walk(p,ms){ n.classList.add("walk"); return A.to(p,ms,"linear").then(()=>n.classList.remove("walk")); },
+      walk(pts,v=1){ // pts: [x, terra, scala]; la velocità è in passi, non in secondi
+        const legs=!!n.querySelector(".hip"), P0=[{x:A.x,y:A.y,s:A.s},...pts.map(([x,f,s=A.s])=>({x,y:f===undefined?A.y:legs?f-190*s:f,s}))], seg=P0.slice(1).map((p,i)=>Math.hypot(p.x-P0[i].x,(p.y+190*p.s)-(P0[i].y+190*P0[i].s))/((p.s+P0[i].s)/2)), tot=seg.reduce((a,b)=>a+b,0), V=240*v, dur=(tot/V+.3)*1000*speed;
+        g.style.transition="none"; return guard(new Promise(done=>{ const t0=performance.now(); const f=()=>{ if(F.dead) return; const u=Math.min(1,(performance.now()-t0)/dur), r=Math.min(.4,.3*1000*speed/dur), e=u<r?u*u/(2*r):u>1-r?1-r-(1-u)**2/(2*r):u-r/2, d=e/(1-r)*tot; let k=0, q=d; while(k<seg.length-1&&q>seg[k]){ q-=seg[k]; k++; } const a=P0[k], b=P0[k+1], w=seg[k]?Math.min(1,q/seg[k]):1; A.s=a.s+(b.s-a.s)*w; A.x=a.x+(b.x-a.x)*w; A.y=a.y+(b.y-a.y)*w; A.put(); if(F.who===A) A.tip(); const amp=Math.min(1,u/r,(1-u)/r); pose(n,d/128,amp*amp*(3-2*amp),b.x>=a.x?1:-1); u<1?(document.hidden?setTimeout(f,30):requestAnimationFrame(f)):done(); }; f(); })); },
       mood(m){ n.classList.remove("x-h","x-s","x-m","x-a"); if(m) n.classList.add(m); }, cls(c,on=true){ n.classList.toggle(c,on); },
-      say(t,ms=1700){ const b=$("fBub"); b.textContent=t; const hw=b.offsetWidth/2/b.parentElement.clientWidth*100+1; b.style.left=clamp(A.x/FW*100,hw,100-hw)+"%"; b.style.setProperty("--tip",clamp(50+(A.x/FW*100-clamp(A.x/FW*100,hw,100-hw))/(hw*2)*100,10,90)+"%"); b.style.top=clamp((A.y-52*A.s)/FH*100,14,90)+"%"; b.classList.add("on"); clearTimeout(F.bt); return F.wait(ms).then(()=>b.classList.remove("on")); }, rm(){ g.remove(); } };
+      say(t,ms=clamp(650+t.length*42,1000,1900)){ const b=$("fBub"); n.classList.add("talk"); b.textContent=t; F.who=A; A.tip(); b.classList.add("on"); clearTimeout(F.bt); const tk=A.tk=(A.tk||0)+1, id=F.bid=(F.bid||0)+1; return F.wait(ms).then(()=>{ if(A.tk===tk) n.classList.remove("talk"); if(F.bid===id){ b.classList.remove("on"); F.who=null; } }); }, tip(){ const b=$("fBub"), hw=b.offsetWidth/2/b.parentElement.clientWidth*100+1; b.style.left=clamp(A.x/FW*100,hw,100-hw)+"%"; b.style.setProperty("--tip",clamp(50+(A.x/FW*100-clamp(A.x/FW*100,hw,100-hw))/(hw*2)*100,10,90)+"%"); b.style.top=clamp((A.y-52*A.s)/FH*100,14,90)+"%"; }, rm(){ g.remove(); } };
     A.put(); return A; };
-  F.act=(o,x,floor,s=1,carry=false)=>F.add(full(o,carry),x,floor-190*s,s,carry?"carry":"");
+  F.act=(o,x,floor,s=1,carry=false,box)=>F.add(full(o,carry),x,floor-190*s,s,carry?"carry":"",box);
   return F;
 }
 const some=(n,not=[])=>shuffle(KIN.filter((_,i)=>!not.includes(i))).slice(0,n);
+const IN=[[690,545,1],[812,481,.93],[975,481,.93]], OUT=[[812,481,.93],[690,545,1],[-90,545,1]];
 const FILMS={
   async arrivo(F){
-    F.bg(BG.fuori()); F.cap(pick(["Domenica, ore 12:47.","Pranzo alle dodici e mezza. Sono le una meno dieci.","Oggi si mangia dalla nonna."])); const nonna=F.act(KIN[15],790,515,.98); await F.wait(700);
-    const say=shuffle(["Permesso!","Scusate il ritardo!","Ho portato un pensierino.","Piano, che è fragile!","C'era un traffico…","Dove lo appoggio?"]); let k=0;
-    for(const o of some(4,[15])){ const a=F.act(o,-70,545,1,true); const go=a.walk({x:640},2000); await F.wait(900); a.say(say[k],1100); await go; if(k===1){ nonna.mood("x-m"); await nonna.say("I piedi! Asciugatevi i piedi!",1300); nonna.mood(); } a.walk({x:880,y:a.y-46,s:.72,o:0},700); k++; await F.wait(350); }
-    F.cap("E ognuno ha portato un pacco."); nonna.mood("x-h"); await nonna.say("Tutti a tavola!",1500);
+    F.bg(BG.fuori()); F.cap(pick(["Domenica, ore 12:47.","Pranzo alle dodici e mezza. Sono le una meno dieci.","Oggi si mangia dalla nonna."])); const nonna=F.act(KIN[15],965,532,.95), door=F.clip(880), say=shuffle(["Permesso!","Scusate il ritardo!","Ho portato un pensierino.","Piano, che è fragile!","Dove lo appoggio?"]); let last;
+    for(const [i,o] of some(3,[15]).entries()){ const a=F.act(o,i?-70:120,545,1,true,door); last=a.walk(IN); await F.wait(900); a.say(say[i]); await F.wait(950); }
+    await last; nonna.mood("x-h"); await nonna.say("Tutti a tavola!",1400);
   },
   async cucina(F){
-    F.bg(BG.cucina()); F.cap("Intanto, in cucina."); const zia=F.add(person(KIN[7]),610,300,1.45), top=F.add(BG.bancone(),0,0), pot=F.add(PENTOLA,470,420,1.25); const puff=F.add(seq(4,i=>C(i*14-20,0,13,"#fff",`class="puff" style="--i:${i}"`)),470,320,1.3); const sp=F.add(S("M0 0L0 -92","#a9713d",9)+E(0,-104,17,22,ball("#c48a4e")),690,425,1); await F.wait(900);
-    const thief=some(1,[7])[0], t=F.add(person(thief),-80,320,1.35); art_order(top,pot,puff,sp); zia.say("Manca solo il sale…",1300); await F.wait(1300);
-    t.mood("x-m"); await t.to({x:330},1500); await t.say("Un assaggino e me ne vado…",1400); t.to({x:370,y:335},400); await F.wait(350);
-    zia.mood("x-a"); sp.to({r:-75,x:560,y:380},170); await F.wait(170); sfx.high(); t.mood("x-s"); t.to({x:250,y:290},180); zia.say("Giù le mani!",1500); await F.wait(200); t.to({y:320},180); sp.to({r:0,x:690,y:425},300); await F.wait(1300);
-    t.to({x:-120},700); await F.wait(500); zia.mood("x-h"); F.cap("Il pranzo è servito."); await zia.say("È pronto! Portate i pacchi!",1900);
+    F.bg(BG.cucina()); F.cap("Intanto, in cucina."); const zia=F.add(person(KIN[7]),640,300,1.5), t=F.add(person(some(1,[7])[0]),-80,320,1.4); F.add(BG.bancone(),0,0); F.add(PENTOLA,470,420,1.3); F.add(seq(3,i=>C(i*16-16,0,13,"#fff",`class="puff" style="--i:${i}"`)),470,316,1.3); const sp=F.add(S("M0 0L0 -92","#a9713d",9)+E(0,-104,17,22,ball("#c48a4e")),760,425,1);
+    await F.wait(500); await t.walk([[320]]); t.mood("x-m"); await t.say("Un assaggino e me ne vado…"); zia.mood("x-a"); sp.to({r:-52,x:600,y:400},200,"ease-in"); await F.wait(190); sfx.high(); t.mood("x-s"); t.to({x:285,y:330},180,"ease-out"); await zia.say("Giù le mani!",1200); sp.to({r:0,x:760,y:425},400); t.walk([[-120]],1.3); await F.wait(700); zia.mood("x-h"); await zia.say("È pronto! Portate i pacchi!",1500);
   },
   async viaggio(F){
-    const [a,b]=some(2); F.bg(BG.strada()); F.cap(pick(["Intanto, da qualche parte sull'autostrada.","Partenza alle cinque del mattino, per sicurezza.","Novecento chilometri con i pacchi sul tetto."])); const car=F.add(AUTO(a,b),-260,420,1.1); await car.to({x:520},1900,"ease-out");
-    const says=(dx,t,ms)=>{ const o=car.x, y=car.y; car.x=o+dx; car.y=y-36; const p=car.say(t,ms); car.x=o; car.y=y; return p; };
-    await says(-60,"Siamo arrivati?",1300); await says(60,"Mancano settecento chilometri.",1600); await says(-60,"E adesso?",1000);
-    car.cls("bump"); sfx.high(); car.n.querySelectorAll(".f1,.f2").forEach(x=>x.classList.add("x-s")); await F.wait(250); await says(0,"Il pacco! Il pacco!",1700); car.cls("bump",false); car.n.querySelectorAll(".f1,.f2").forEach(x=>{ x.classList.remove("x-s"); x.classList.add("x-h"); });
-    await says(60,"Salvo. Non diciamolo a nessuno.",1700); await car.to({x:1340},1100,"ease-in");
+    const [a,b]=some(2); F.bg(BG.strada()); F.cap(pick(["Intanto, da qualche parte sull'autostrada.","Partenza alle cinque del mattino, per sicurezza.","Novecento chilometri con i pacchi sul tetto."])); const car=F.add(AUTO(a,b),-260,420,1.15); await car.to({x:520},1700,"cubic-bezier(.1,.6,.3,1)");
+    const says=(dx,t)=>{ const o=car.x, y=car.y; car.x=o+dx; car.y=y-36; const p=car.say(t); car.x=o; car.y=y; return p; }, look=(o,n)=>car.n.querySelectorAll(".f1,.f2").forEach(x=>{ x.classList.remove(o||"-"); x.classList.add(n); });
+    await says(-60,"Siamo arrivati?"); await says(60,"Mancano settecento chilometri."); car.cls("bump"); sfx.high(); look("","x-s"); await says(0,"Il pacco!"); await F.wait(450); look("x-s","x-h"); await says(60,"Salvo. Non diciamolo a nessuno."); await car.to({x:1340},900,"cubic-bezier(.6,0,.9,.5)");
   },
   async zio(F){
-    F.bg(BG.salotto()); F.cap("Nel frattempo, a casa dello zio."); F.add(POLTRONA,520,370,1.25); const z=F.add(person(PACO),520,285,1.5); F.add(BRACCIOLI,520,370,1.25); const piles=[0,1,2,3].map(i=>F.add(MAZZETTA,790+(i%2)*4,470-i*18,1.2)); F.add(`${P("M-80 0L80 0L74 14L-74 14Z",slope("#8f5a36"))}${S("M-58 14L-66 84M58 14L66 84","#6b4027",9)}`,790,474,1);
-    await F.wait(800); await z.say(pick(["Pronto? No, sto provando la voce.","Uno, due, tre. Prova offerta.","Oggi non sgancio un euro."]),1900); z.mood("x-m"); await z.say("Ti offro… cinquanta euro.",1600); z.mood("x-h"); sfx.win(); z.cls("laugh"); await z.say("Ah ah ah! Ci cascano sempre!",1900); z.cls("laugh",false); z.mood("x-a");
-    piles[3].to({x:830,y:520,r:40},500); await z.say("Quella mazzetta la rimetto a posto, però.",1900); F.cap("Lo zio è pronto a chiamare."); await F.wait(900);
+    F.bg(BG.salotto()); F.cap("Nel frattempo, a casa dello zio."); F.add(POLTRONA,520,370,1.3); const z=F.add(person(PACO),520,280,1.6); F.add(BRACCIOLI,520,370,1.3); await F.wait(600); await z.say(pick(["Pronto? No, sto provando la voce.","Uno, due, tre. Prova offerta.","Oggi non sgancio un euro."])); z.mood("x-m"); await z.say("Ti offro… cinquanta euro."); z.mood("x-h"); sfx.win(); z.cls("laugh"); await z.say("Ah ah ah! Ci cascano sempre!",1700); z.cls("laugh",false); F.cap("Lo zio è pronto a chiamare."); await F.wait(700);
   },
   async tavola(F){
-    F.bg(room(LAYOUT.wide,true)); F.cap("Prima si apparecchia. Poi si litiga."); const seats=[120,250,380,510,640,770,900], who=some(7), ppl=who.map((o,i)=>F.add(person(o),seats[i],560,1.25));
-    const cloth=F.add(`<g>${P("M40 0L1000 0L1040 240L0 240Z","#fff3df")}${seq(12,i=>P(`M${40+i*80} 0L${80+i*80} 0L${43+i*87} 240L${i*87} 240Z`,"#cf3a2c",'opacity=".5"'))}${[20,78,146].map((y,i)=>`<rect x="0" y="${y}" width="1040" height="${24+i*7}" fill="#cf3a2c" opacity=".42"/>`).join("")}</g>`,0,-300,1); await F.wait(300); sfx.tap(); await cloth.to({y:385},700,"cubic-bezier(.3,1.4,.5,1)");
-    const drop=[]; for(const i of shuffle([0,1,2,3,4,5,6])){ ppl[i].to({y:285},420,"cubic-bezier(.3,1.6,.5,1)"); const p=F.add(`<g class="in">${parcel(i,"",who[i].k)}</g>`,seats[i],-60,1.3); drop.push(p); setTimeout(()=>F.dead||sfx.tap(),330*speed); p.to({y:470+(i%2)*26},480,"cubic-bezier(.4,0,.7,1.3)"); await F.wait(330); }
-    await ppl[2].say("Il mio non lo tocca nessuno!",1500); await ppl[5].say("Il mio pesa di più.",1400);
-    const n=F.add(person(NANDO),1180,400,1.75); await n.to({x:860},700,"ease-out"); ppl.forEach(p=>p.mood("x-h")); n.mood("x-h"); await n.say("Ci siamo tutti? Allora si comincia!",2000);
+    F.bg(room(LAYOUT.wide,true)+PAV); F.cap("Ognuno il suo pacco, e nessuno tocchi quello degli altri."); const seats=[160,340,520,700,880], who=some(5), ppl=who.map((o,i)=>F.add(person(o),seats[i],290,1.4)); const [ca,cb]=clothOf(); F.add(`<rect y="0" width="1040" height="220" fill="${ca}"/>${seq(11,i=>`<rect x="${i*100-10}" width="50" height="220" fill="${cb}" opacity=".5"/>`)}<rect width="1040" height="9" fill="#fff" opacity=".6"/>`,0,410); await F.wait(500);
+    for(const i of shuffle([0,1,2,3,4])){ const p=F.add(`<g class="in">${parcel(i,"",who[i].k)}</g>`,seats[i],-60,1.45); p.to({y:505},430,"cubic-bezier(.5,0,.8,.6)").then(()=>{ sfx.tap(); p.n.classList.add("land"); ppl[i].mood("x-h"); setTimeout(()=>F.dead||ppl[i].mood(),700); }); await F.wait(260); }
+    await F.wait(500); await ppl[1].say("Il mio non lo tocca nessuno!"); ppl[3].mood("x-m"); await ppl[3].say("Il mio pesa di più."); ppl.forEach(p=>p.mood("x-h")); F.cap("Si comincia!"); await F.wait(900);
   },
   async notte(F){
-    const o=some(1)[0], other=some(1,[o.k])[0]; F.bg(BG.notte()); F.cap("La notte prima."); const p=F.add(person(o),650,300,1.45); F.add(`<rect x="380" y="430" width="560" height="24" rx="5" fill="${slope("#7a4a2c")}"/>${S("M420 454L410 585M900 454L910 585","#5d3720",16)}`,0,0); F.add(`${S("M0 0L0 -120L-60 -180","#c9973f",8)}${P("M-100 -190L-20 -190L-8 -140L-112 -140Z",slope("#2f6b5e"))}${E(0,2,36,8,ball("#c9973f"))}`,850,430,1.1);
-    const b=F.add(`<g class="pk open"><g class="in">${parcel(o.k,"",o.k)}</g></g>`,475,430,1.7); await F.wait(900); await p.say(pick(["Allora, cosa ci metto…","Questo sì che li sorprende.","Vediamo se indovinano."]),1600);
-    const gold=chance(.5), it=F.add(gold?MAZZETTA:C(0,0,11,ball("#b9774a"),'stroke="#6b3d1f" stroke-width="2"'),720,330,1.6); it.to({x:590,y:300},400); await F.wait(500); p.mood(gold?"x-h":"x-m"); await it.to({x:475,y:360,s:.6,o:0},600); sfx.low(); b.n.querySelector(".pk").setAttribute("class","pk"); sfx.tap(); await F.wait(500);
-    const spy=F.add(person(other),1130,330,1.2); await spy.to({x:975},500); await spy.say("Che ci hai messo?",1300); p.mood("x-a"); await p.say("Niente! Vai a dormire!",1400); spy.to({x:1150},400); p.mood("x-m"); F.cap("Domani si apre. Forse."); await p.say("Shh. Tu non hai visto niente.",1900);
+    const o=some(1)[0]; F.bg(BG.notte()); F.cap("La notte prima."); const p=F.add(person(o),620,293,1.55); F.add(`<rect x="320" y="430" width="620" height="24" rx="5" fill="${slope("#7a4a2c")}"/>${S("M370 454L360 600M890 454L900 600","#5d3720",16)}`,0,0); F.add(`${S("M0 0L0 -120L-60 -180","#c9973f",8)}${P("M-100 -190L-20 -190L-8 -140L-112 -140Z",slope("#2f6b5e"))}${E(0,2,36,8,ball("#c9973f"))}`,860,430,1.1);
+    const b=F.add(`<g class="pk open"><g class="in">${parcel(o.k,"",o.k)}</g></g>`,430,430,1.8), gold=chance(.5); await F.wait(600); await p.say("Allora, cosa ci metto…"); const it=F.add(gold?MAZZETTA:C(0,0,11,ball("#b9774a"),'stroke="#6b3d1f" stroke-width="2"'),590,400,1.7); p.mood(gold?"x-h":"x-m"); await it.to({x:500,y:270},380,"ease-out"); await it.to({x:430,y:370,s:.7,o:0},380,"ease-in"); sfx.low(); b.n.querySelector(".pk").setAttribute("class","pk"); b.n.classList.add("land"); await F.wait(500); p.mood("x-m"); await p.say("Shh. Tu non hai visto niente."); F.cap("Domani si apre."); await F.wait(600);
   },
   async foto(F){
-    F.bg(room(LAYOUT.wide,true)+`<rect y="430" width="1040" height="160" fill="${slope("#7a3f27")}"/>`); F.cap("La foto di famiglia, prima di aprire i pacchi."); const who=some(10), late=who[9], G1=[];
-    who.slice(0,5).forEach((o,i)=>G1.push(F.add(person(o),200+i*135,250,1.12))); who.slice(5,9).forEach((o,i)=>G1.push(F.add(person(o),265+i*135,360,1.3))); const cover=F.add(`<rect y="470" width="1040" height="120" fill="${slope("#7a3f27")}"/>`,0,0);
-    const n=F.add(person(NANDO)+`<g transform="translate(-44 40)"><rect x="-26" y="-18" width="52" height="36" rx="6" fill="${slope("#3a343c")}"/><rect x="-10" y="-26" width="20" height="10" rx="3" fill="#2b2430"/>${C(0,0,13,ball("#8fb0c4"),'stroke="#1c161c" stroke-width="4"')}</g>`,1160,400,1.6); await n.to({x:880},700,"ease-out"); await n.say("Stringetevi! Più vicini!",1400);
-    G1.forEach(p=>p.to({x:470+(p.x-470)*.86},500)); await F.wait(500); await G1[6].say("Mi stai sul piede.",1200); await n.say("Pronti? Dite: «Pacco!»",1300); G1.forEach((p,i)=>i===3?p.mood("x-s"):p.mood("x-h")); await G1[2].say("PACCO!",500);
-    $("film").classList.add("flash"); sfx.low(); await F.wait(450); $("film").classList.remove("flash"); await F.wait(600); const l=F.act(late,-90,560,1.35,true); await l.walk({x:230},900); l.mood("x-s"); await l.say("Eccomi! L'avete già fatta?",1700); n.mood("x-h"); await n.say("Ne facciamo un'altra dopo il dolce.",1800);
+    F.bg(room(LAYOUT.wide,true)+PAV); F.cap("La foto di famiglia, prima di aprire i pacchi."); const who=some(5), late=who.pop(), g=who.map((o,i)=>F.act(o,300+i*140,515,1)); await F.wait(500); g.forEach((p,i)=>p.walk([[375+i*92,515]],.6)); await F.wait(700); await g[2].say("Dite: «Pacco!»",1100); g.forEach(p=>p.mood("x-h")); await F.wait(300);
+    $("film").classList.add("flash"); sfx.low(); await F.wait(300); $("film").classList.remove("flash"); const l=F.act(late,-80,560,1.1,true); g.forEach(p=>p.mood()); await l.walk([[210,560]],1.3); l.mood("x-s"); await l.say("L'avete già fatta?",1500);
   }
 };
 function art_order(...a){ a.forEach(x=>$("filmArt").append(x.g)); }
@@ -155,9 +162,9 @@ function music(){
   }catch{ return ()=>{}; }
 }
 let films=store.get("films",true);
-async function playFilm(name){
-  if(!speed||(!films&&!name)) return;
-  const seen=store.get("filmSeen",[]), k=name||pick(Object.keys(FILMS).filter(x=>!seen.includes(x))); store.set("filmSeen",[...seen,k].slice(-4));
-  const box=$("film"), F=makeFilm(); $("fBub").classList.remove("on"); box.className=""; box.hidden=false; const end=music(); $("fSkip").focus({preventScroll:true});
-  await guard(Promise.race([FILMS[k](F),new Promise(r=>$("fSkip").onclick=r)])); F.dead=true; end(); $("fBub").classList.remove("on"); box.classList.add("out"); await guard(new Promise(r=>setTimeout(r,480))); box.hidden=true; $("filmArt").replaceChildren();
+async function playFilm(name,always){
+  if(!speed||(!films&&!always)) return;
+  const seen=store.get("filmSeen",[]), k=name||pick(Object.keys(FILMS).filter(x=>!seen.includes(x))); if(FILMS[k]) store.set("filmSeen",[...seen,k].slice(-4)); else if(!name) return;
+  const box=$("film"), F=makeFilm(); $("fBub").classList.remove("on"); box.className=""; box.hidden=false; const end=name&&!THEMES[name]?()=>{}:music(); $("fSkip").focus({preventScroll:true});
+  await guard(Promise.race([(FILMS[k]||FILM2[k])(F),new Promise(r=>$("fSkip").onclick=r)])); F.dead=true; end(); $("fBub").classList.remove("on"); box.classList.add("out"); await guard(new Promise(r=>setTimeout(r,480))); box.hidden=true; $("filmArt").replaceChildren();
 }
