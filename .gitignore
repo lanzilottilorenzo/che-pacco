@@ -1,0 +1,4 @@
+# Il gioco finito si ricrea con: python build.py
+che-pacco.html
+__pycache__/
+.claude/
