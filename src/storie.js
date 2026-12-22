@@ -31,7 +31,7 @@ async function secret(){ // a fine partita uno dei parenti incontrati si confida
   if(!speed){ tell(two[0]); return; }
   phone(false); let b=openMini("Un segreto di famiglia",two.length>1?"Due parenti ti prendono da parte. Chi ascolti?":"Un parente ti prende da parte."); b.className="tale";
   const w=await guard(new Promise(r=>two.forEach(k=>{ const q=el("button","teller",`${portrait(KIN[k])}<b>${KIN[k].n}</b><span>Parte ${(s[k]||0)+1} di 3</span>`); q.onclick=()=>r(k); b.append(q); syncDefs(); })));
-  sfx.tap(); await page(KIN[w],KIN[w].n,`Parte ${(s[w]||0)+1} di 3`,tell(w),"Acqua in bocca");
+  sfx.tap(); secretBond(w); await page(KIN[w],KIN[w].n,`Parte ${(s[w]||0)+1} di 3`,tell(w),"Acqua in bocca");
   if(nSegreti()>=60&&!store.get("verita",0)){ store.set("verita",1); save_(5000); sfx.win(); await page(ETTORE,"La verità sul nonno","Una lettera, spedita da Campobasso. Dentro ci sono anche 5.000 € per te",VERITA,"Non dico niente"); }
   if(nSegreti()>=120&&!store.get("confessione",0)){ store.set("confessione",1); save_(10000); sfx.win(); await page(PACO,"La confessione di Zio Paco","Un biglietto, piegato in quattro. Dentro ci sono 10.000 € per te",LETTERA,"Porto il dolce"); }
   closeMini(); $("mBody").className="";

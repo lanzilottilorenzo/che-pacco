@@ -155,5 +155,5 @@ async function playFilm(name,always){
   if(!speed||(!films&&!always)) return;
   const seen=store.get("filmSeen",[]), k=name||pick(Object.keys(FILMS).filter(x=>!seen.includes(x))); if(FILMS[k]) store.set("filmSeen",[...seen,k].slice(-4)); else if(!name) return;
   const box=$("film"), F=makeFilm(); $("fBub").classList.remove("on"); box.className=""; box.hidden=false; const end=name&&!THEMES[name]?()=>{}:music(); $("fSkip").focus({preventScroll:true});
-  await guard(Promise.race([(FILMS[k]||FILM2[k])(F),new Promise(r=>$("fSkip").onclick=r)])); F.dead=true; hushAll(); end(); $("fBub").classList.remove("on"); box.classList.add("out"); await guard(new Promise(r=>setTimeout(r,480))); box.hidden=true; $("filmArt").replaceChildren();
+  await guard(Promise.race([(FILMS[k]||FILM2[k])(F).catch(e=>console.warn("filmato",k,e)),new Promise(r=>$("fSkip").onclick=r)])); F.dead=true; hushAll(); end(); $("fBub").classList.remove("on"); box.classList.add("out"); await guard(new Promise(r=>setTimeout(r,480))); box.hidden=true; $("filmArt").replaceChildren();
 }

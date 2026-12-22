@@ -186,7 +186,7 @@ function wallpaper([a,b,pat,m],W,wall){
 function floor_(W,H,wall,wide,a,b){ return `<rect width="${W}" height="${H}" fill="#7a3f27"/>`+seq(wide?9:12,r=>seq(2,k=>`<rect x="${k?W-(wide?190:100)+(r%2)*24:-24+(r%2)*24}" y="${wall+r*54}" width="${wide?190:100}" height="52" fill="${r%2?a:b}" opacity=".8"/>`)); }
 function room(L,wide){
   const {W,H}=L, wall=wide?250:140; if(THEME?.room) return THEME.room(W,H,wall,wide);
-  const WL=WALLS[look("wall")]||WALLS.base, xmas=THEME?.id==="natale", view=VIEWS[xmas?"neve":look("view")]||VIEWS.base;
+  const WL=WALLS[look("wall")]||WALLS.base, xmas=THEME?.id==="natale", view=VIEWS[THEME?.view||(xmas?"neve":look("view"))]||VIEWS.base;
   let s=floor_(W,H,wall,wide,"#8c4a2e","#94532f")+wallpaper(WL,W,wall);
   s+=`<rect y="${wall-70}" width="${W}" height="70" fill="${slope(WL[4])}"/><rect y="${wall-74}" width="${W}" height="7" fill="${lite(WL[4],.15)}"/>`;
   const win=`<rect x="40" y="18" width="118" height="112" rx="4" fill="${slope("#8f5a36")}"/>${view()}${S("M99 27L99 121M49 74L149 74","#8f5a36",5)}${P("M36 14C60 40 58 84 40 134L28 134L28 14Z",slope("#b8402c"))}${P("M162 14C138 40 140 84 158 134L170 134L170 14Z",slope("#b8402c"))}<rect x="24" y="9" width="150" height="8" rx="4" fill="#c9973f"/>${["gatto","piccione"].filter(hasThing).map(k=>THINGS[k].d()).join("")}`;
@@ -195,13 +195,13 @@ function room(L,wide){
     s+=`<g>${win}</g>`+(xmas?`<g transform="translate(958 246)">${TREE}</g>`:`<g>${shelf}</g>`);
     if(PICS[look("quadri")]) s+=[234,772].map((x,n)=>`<g transform="translate(${x} 41)">${frame(n,look("quadri"))}</g>`).join("");
     else s+=[[232,"#e8c08a"],[770,"#b9cbb6"]].map(([x,c],n)=>`<rect x="${x-26}" y="16" width="56" height="50" rx="3" fill="${slope("#c9973f")}"/><rect x="${x-20}" y="22" width="44" height="38" fill="${c}"/>${n?P(`M${x-20} 60L${x-6} 38L${x+4} 50L${x+12} 42L${x+24} 60Z`,"#5a7d62"):C(x-4,40,6,"#8a5a3a")+C(x+9,40,6,"#c98a5e")+P(`M${x-14} 60C${x-12} 46 ${x+4} 46 ${x+5} 60ZM${x} 60C${x+1} 47 ${x+17} 47 ${x+19} 60Z`,"#4a2c3a")}`).join("");
-    for(const k in THINGS) if(THINGS[k].spot!=="win"&&hasThing(k)&&!(xmas&&["limone","disco"].includes(THINGS[k].spot))) s+=THINGS[k].d();
+    for(const k in THINGS) if(THINGS[k].spot!=="win"&&hasThing(k)&&!(THEME?.deco&&!["limone","disco"].includes(THINGS[k].spot))&&!(xmas&&["limone","disco"].includes(THINGS[k].spot))) s+=THINGS[k].d();
   } else {
     s+=`<g transform="translate(-5 3) scale(.4)">${win}</g><g transform="translate(${W-1016*.4} 3) scale(.4)">${xmas?`<g transform="translate(948 170) scale(.7)">${TREE}</g>`:shelf}</g>`;
-    [["cucu",128],["pesce",86],["peperoni",268],["chitarra",316],["calendario",128],["cinghiale",86],["corno",268],["prosciutto",316]].forEach(([k,x])=>{ if(hasThing(k)) s+=`<g transform="translate(${x-THINGS[k].x*.34} 1) scale(.34)">${THINGS[k].d()}</g>`; });
+    [["cucu",128],["pesce",86],["peperoni",268],["chitarra",316],["calendario",128],["cinghiale",86],["corno",268],["prosciutto",316]].forEach(([k,x])=>{ if(hasThing(k)&&!THEME?.deco) s+=`<g transform="translate(${x-THINGS[k].x*.34} 1) scale(.34)">${THINGS[k].d()}</g>`; });
   }
-  s+=`<rect width="${W}" height="${H}" fill="url(#lamp)"/>`;
-  return s+`<g transform="translate(${W/2} 0) scale(${wide?1:.7})">${(LAMPS[xmas?"luci":look("lamp")]||LAMPS.base)()}</g>`;
+  s+=(THEME?.deco?.(W,wall,wide)||"")+`<rect width="${W}" height="${H}" fill="url(#lamp)"/>`;
+  return s+`<g transform="translate(${W/2} 0) scale(${wide?1:.7})">${(LAMPS[THEME?.lamp||(xmas?"luci":look("lamp"))]||LAMPS.base)()}</g>`;
 }
 const TREE=E(0,0,52,8,"url(#shadow)")+`<rect x="-8" y="-22" width="16" height="22" fill="#5d3720"/>`+[[-18,66,64],[-66,54,60],[-112,40,56]].map(([y,w,h])=>P(`M0 ${y-h}L${w} ${y}C${w*.4} ${y+9} ${-w*.4} ${y+9} ${-w} ${y}Z`,ball("#2f6b45"))).join("")+[[-38,-26],[-10,-22],[22,-28],[46,-22],[-28,-70],[4,-66],[32,-74],[-18,-116],[14,-114],[0,-94],[-6,-46],[24,-50]].map(([x,y],i)=>C(x,y,5.5,ball(["#d9442c","#f4c531","#3f8fb5","#fffaf0"][i%4]))).join("")+star5(0,-172,14,"#f4c531");
 

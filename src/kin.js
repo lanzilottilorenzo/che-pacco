@@ -19,7 +19,7 @@ const TELL={
 let lastTeller=-1;
 /* Quanto è sincero oggi: conta il carattere, ma cambia a ogni partita e ogni tanto qualcuno si comporta al contrario */
 const TALKERS=["vero","bugia","rosa","dramma","nuvole"];
-const honesty=w=>(G.honest??={})[w]??=(n=>{ const odd=chance(.12); return n==="vero"?(odd?U(.3,.45):U(.72,.95)):n==="bugia"?(odd?U(.65,.85):U(.12,.36)):n==="rosa"||n==="dramma"?U(.72,.92):n==="nuvole"?.5:U(.35,.8); })(NATURE[w]);
+const honesty_=w=>(G.honest??={})[w]??=(n=>{ const odd=chance(.12); return n==="vero"?(odd?U(.3,.45):U(.72,.95)):n==="bugia"?(odd?U(.65,.85):U(.12,.36)):n==="rosa"||n==="dramma"?U(.72,.92):n==="nuvole"?.5:U(.35,.8); })(NATURE[w]);
 function whisper(){
   const c=others().filter(i=>!G.boxes[i].told&&!G.boxes[i].peek&&G.boxes[i].who!==lastTeller); if(!c.length||!chance(.55)) return banter();
   const i=weighted(c.map(i=>[i,TALKERS.includes(NATURE[G.boxes[i].who])?3:1])), b=G.boxes[i], n=NATURE[b.who], h=honesty(b.who), low=b.prize.mystery?chance(.5):b.prize.side==="low"; lastTeller=b.who;

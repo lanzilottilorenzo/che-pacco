@@ -50,7 +50,7 @@ function tune(){ // guarda avanti di poco e prepara la battuta successiva
   const how=scene_(), M=mus; if(how!==M.want){ M.want=how; M.bus.gain.setTargetAtTime(VOL[how],ctx.currentTime,.5); }
   if(M.next<ctx.currentTime) M.next=ctx.currentTime+.08; if(M.next-ctx.currentTime>.45) return;
   if((how==="tense"||how==="dark")!==(M.how==="tense"||M.how==="dark")||how==="film"&&M.how!=="film") M.i=0;
-  if(M.i%16===0) M.solo=THEME?{natale:"bell",mare:"mando",nozze:"fisa"}[THEME.id]:how==="film"?pick(["fisa","mando"]):pick(["clar","fisa","mando"].filter(x=>x!==M.solo)); M.how=how; M.next+=bar_(M,how,M.i++,M.next,M.solo);
+  if(M.i%16===0) M.solo=THEME?({natale:"bell",mare:"mando",nozze:"fisa",capodanno:"clar",pasqua:"bell"}[THEME.id]||"fisa"):how==="film"?pick(["fisa","mando"]):pick(["clar","fisa","mando"].filter(x=>x!==M.solo)); M.how=how; M.next+=bar_(M,how,M.i++,M.next,M.solo);
 }
 setInterval(tune,150);
 const quiet=()=>{ if(mus){ mus.bus.gain.setTargetAtTime(0,audio.currentTime,.12); mus.want=""; } };

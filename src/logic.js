@@ -77,7 +77,7 @@ async function haggle(final){
 }
 async function doSwap(must){
   G.swaps++; G.log.push("swap");
-  const pickOne=async()=>{ show("Scegli il pacco che vuoi al posto del tuo."); const i=await choose((b,i)=>!b.open&&i!==G.mine); G.mine=i; G.log.push("cambiato"); draw(); sfx.tap(); mood(i,"x-h",1400); show(line("swapped",{f:G.boxes[i].name})); await sleep(1300); };
+  const pickOne=async()=>{ show("Scegli il pacco che vuoi al posto del tuo."); const i=await choose((b,i)=>!b.open&&i!==G.mine); (G.leftKin??=[]).push(G.boxes[G.mine].who); G.mine=i; G.log.push("cambiato"); draw(); sfx.tap(); mood(i,"x-h",1400); show(line("swapped",{f:G.boxes[i].name})); await sleep(1300); };
   if(must){ await pickOne(); return null; }
   face("smug"); show(line("swap"));
   if(await buttons([["Cambio",1,true],["Tengo il mio",0]],{def:0})) await pickOne(); else { show(line("keep")); await sleep(1100); }
@@ -109,7 +109,7 @@ async function call(early){
   if(prev&&prev!=="offer") w=w.map(([k,x])=>[k,k===prev?0:k==="offer"?x*2:x]);
   if(left<=5&&!G.swaps) w=[["swap",3],["cards",2],["choice",2],["offer",3]];
   if(G.mode.names) return duelCall();
-  const kind=weighted(w); G.calls.push(kind);
+  const kind=G.guide&&!G.calls.length?"offer":weighted(w); G.calls.push(kind);
   if(kind==="coin") return doCoin();
   if(kind==="offer") return haggle();
   if(kind==="swap") return doSwap();
@@ -125,6 +125,7 @@ async function call(early){
 async function openBox(i,ended){
   const b=G.boxes[i], p=b.prize, el=pack_(i), kin=KIN[b.who];
   const commit=()=>{ b.open=true; p.gone=true; const al=collected(); if(!al.has(b.name)&&DISHES[reg(b.pw??b.who)].includes(b.name)) store.set("album",[...al,b.name]); b.shown={hi:p.mystery?true:p.side==="high",text:p.mystery&&!ended?"Sorpresa":eur(p.value)}; draw(i); };
+  if(!ended){ b.openedBy=!G.auto; if(!G.auto) G.first??=b.who; }
   if(!ended) (G.met??=[]).push(b.who), store.set("seen",[...new Set([...store.get("seen",[]),b.who])]);
   if(dramatic()&&!G.auto&&(!ended||i===G.mine)){ phone(false); draw(); await spotlight(i,commit,ended&&i===G.mine); }
   else{
@@ -176,30 +177,32 @@ function nextQuota(){
 }
 let lastMode=MODES.festa;
 async function play(mode=lastMode){
-  lastMode=mode; gameId++; THEME=mode.theme?THEMES[mode.theme]:null; timerStop(); onPick=null; onHelp=null; closeMini(); $("mBody").className=""; $("menu").hidden=true; document.body.classList.remove("inmenu"); hushAll(); $("scene").classList.remove("dark_"); G=newState(mode); pacoTune(); if(!mode.timer&&!mode.seed&&!mode.names&&!mode.party&&!mode.theme&&mode.level!==0){ const g=store.get("impGap",2)+1; store.set("impGap",g); G.imp=g>=2&&chance(.42)?ri(1,2):0; } document.body.classList.toggle("aids",!!mode.helps); document.body.classList.toggle("duo",!!mode.names); drawHelps(); $("stage").classList.remove("ring"); $("bubble").className=""; phone(false); $("spot").hidden=true; $("film").hidden=true; if(!mode.round) await playFilm(mode.theme); buildScene(true); drawStats(); face("calm");
+  lastMode=mode; gameId++; THEME=mode.theme?THEMES[mode.theme]:null; timerStop(); onPick=null; onHelp=null; closeMini(); $("mBody").className=""; $("menu").hidden=true; document.body.classList.remove("inmenu"); hushAll(); $("scene").classList.remove("dark_"); G=newState(mode); unmark(); G.guide=!!speed&&["festa","classica"].includes(mode.id)&&(!!mode.guide||!store.get("guida",0)&&!store.get("stats",{n:0}).n); delete mode.guide; pacoTune(); if(!mode.timer&&!mode.seed&&!mode.names&&!mode.party&&!mode.theme&&mode.level!==0){ const g=store.get("impGap",2)+1; store.set("impGap",g); G.imp=g>=2&&chance(.42)?ri(1,2):0; } document.body.classList.toggle("aids",!!mode.helps); document.body.classList.toggle("duo",!!mode.names); drawHelps(); $("stage").classList.remove("ring"); $("bubble").className=""; phone(false); $("spot").hidden=true; $("film").hidden=true; if(!mode.round) await playFilm(mode.theme); buildScene(true); drawStats(); face("calm");
   if(mode.level!==undefined){ show(mode.t,{hint:`${mode.d} Per la prima stella: almeno ${eur(mode.stars[0])}.`}); await buttons([["Comincia",1,true]]); }
   if(mode.names){ show(`${mode.names[mode.round]} apre i pacchi, ${mode.names[1-mode.round]} fa lo zio.`); await buttons([["Pronti",1,true]]); }
-  if(!mode.level&&mode.level!==0&&!mode.names&&!mode.party&&!mode.timer&&chance(.75)){
+  if(G.guide){ G.imp=0; G.scena=true; await guideStart(); }
+  if(!G.guide&&!mode.level&&mode.level!==0&&!mode.names&&!mode.party&&!mode.timer&&chance(.75)){
     const d=shuffle(DREAMS).slice(0,3); show(pick(["Prima di cominciare: se oggi si vince, che ci fai?","Dimmi una cosa. Con i soldi del pacco, cosa ti regali?","Io sono Dani, e oggi soffro con te. Che ci fai se vinci?"]),{who:"happy"}); G.dream=d[await buttons(d.map((x,i)=>[x[0],i]))]; show(pick(["Bello. Allora ce lo andiamo a prendere.","Mi piace. Ne parliamo a fine partita.","Ok. Adesso ho un motivo in più per agitarmi."]),{who:"happy"}); await sleep(1500);
   }
   if(mode.party) await partyTurn(true);
-  show(line("start")); G.mine=await choose(()=>true);
+  show(line("start")); kinGreets(); G.mine=await choose(()=>true);
   if(mode.seed){ const d=store.get("day",{}); store.set("day",{date:mode.seed.slice(8),won:null,streak:d.streak||0,last:d.won===null?d.last:d.date}); }
   draw(); sfx.tap(); mood(G.mine,"x-h",1400); bubble(G.mine,KIN[G.boxes[G.mine].who].say,1600);
   show(line("mine",{f:G.boxes[G.mine].name,w:KIN[G.boxes[G.mine].who].n})); await sleep(1500);
-  let deal=null;
-  if(!mode.names&&chance(.1)){ await ring(); G.calls.push("swap"); await doSwap(); G.calls.length=0; }
+  let deal=null; await guideBoard();
+  if(!mode.names&&!G.guide&&chance(.1)){ await ring(); G.calls.push("swap"); await doSwap(); G.calls.length=0; }
   while(others().length>1&&deal===null){
-    phone(false); let quota=nextQuota(), total=quota, early=false; G.boxes.forEach(b=>b.sulk=false);
+    phone(false); let quota=nextQuota(), total=quota, early=false; G.boxes.forEach(b=>b.sulk=false); if(!G.calls.length) grudge(); let busy=false;
     if(mode.party&&G.calls.length) await partyTurn();
-    if(THEME&&G.calls.length>=2&&!G.themed&&others().length>3){ G.themed=true; await THEME.event(); }
-    if(G.imp&&G.calls.length>=G.imp&&others().length>4){ const d=await mishap(); if(d!==null){ deal=d; break; } phone(false); quota=Math.min(quota,others().length-1); }
+    if(THEME&&G.calls.length>=2&&!G.themed&&others().length>3){ G.themed=busy=true; await THEME.event(); }
+    if(G.imp&&G.calls.length>=G.imp&&others().length>4&&!busy){ busy=true; const d=await mishap(); if(d!==null){ deal=d; break; } phone(false); quota=Math.min(quota,others().length-1); }
+    if(!busy&&!G.scena&&G.calls.length&&!mode.names&&!mode.timer&&!mode.seed&&others().length>4&&chance(.45)) await scenetta();
     for(let k=0;quota>0&&others().length>1;k++){
-      show(cap(line(k?"left":"quota",{n:NUM[quota]}))); if(k<2) whisper();
+      show(cap(line(k?"left":"quota",{n:NUM[quota]}))); if(k<2&&!(G.calls.length&&!k&&favour())) whisper();
       if(others().every(i=>G.boxes[i].sulk)) G.boxes.forEach(b=>b.sulk=false);
       const i=await choose((b,i)=>!b.open&&i!==G.mine&&!b.sulk,["peek","swap","rescue"]); if(typeof i==="string"){ await useHelp(i.slice(2)); k=0; continue; }
       if(mode.party) await partyBets(i);
-      await openBox(i); quota--; if(mode.party) await partySettle(i);
+      await openBox(i); quota--; await guideAfter(i); if(mode.party) await partySettle(i);
       if(quota>0&&!mode.names&&spyCall(i)){ await sleep(1800); early=true; break; }
       if(mode.sfide&&++G.sinceSfida>(mode.ogni??4)&&(G.sfideN||0)<(mode.maxSfide??2)&&others().length>2&&chance(mode.sfide)) await challenge(i);
       // A volte lo zio non rispetta quello che ha detto
@@ -207,7 +210,7 @@ async function play(mode=lastMode){
       if(quota>0&&20-closed().length>=3&&(k>0||total<4)&&chance(G.zio.nerve*(lost?1.7:.8))){ early=true; break; }
       if(quota===0&&others().length>3&&chance(.12)){ quota=1; show(pick(["Aspetta. Aprine un altro, per simpatia.","Non chiamo ancora. Un altro.","Facciamo uno in più."])); await sleep(1300); }
     }
-    await lights(); if(others().length>1) deal=await call(early);
+    await lights(); if(others().length>1){ if(G.guide&&!G.calls.length) await guideCall(); deal=await call(early); if(G.guide&&deal===null){ phone(false); await guideHelps(); } }
     if(mode.force&&deal===null&&others().length>1){ phone(false); G.mine=pick(others()); draw(); show(`Si cambia posto! Adesso hai ${G.boxes[G.mine].name}.`); await sleep(1700); }
   }
   if(deal===null) deal=await finale(); else await endDeal(deal);
@@ -264,8 +267,8 @@ async function finish(won,note,how){
   if(m.names) return duelEnd(won,note);
   if(!m.timer){ const f=endingFor(won,how); if(f) await playFilm(f); }
   if(m.party) return partyEnd(won,note);
-  pacoLearns(won,how); if(!m.timer&&!m.seed) await secret();
-  const s=store.get("stats",{n:0,best:0,sum:0}), record=won>s.best&&s.n>0; s.n++; s.sum+=won; s.best=Math.max(s.best,won); store.set("stats",s); let put=cassa(won); if(m.id==="lampo") put=Math.max(100,put/2); if(m.seed) put*=2; put+=G.won*100;
+  pacoLearns(won,how); kinRemember(won,how); if(!m.timer&&!m.seed) await secret();
+  const s=store.get("stats",{n:0,best:0,sum:0}), record=won>s.best&&s.n>0; s.n++; s.sum+=won; s.best=Math.max(s.best,won); store.set("stats",s); let put=cassa(won); if(m.id==="lampo") put=Math.max(100,put/2); if(m.seed||m.special) put*=2; const pts=addPoints(won); put+=G.won*100;
   let head=record?"Nuovo record! Vinci":"Vinci", stars=0, next=false;
   if(m.level!==undefined){
     const ok=!m.need||m.need[1](); stars=ok?m.stars.filter(x=>won>=x).length:0; const all=levelStars(); put+=Math.max(0,stars-all[m.level])*400; all[m.level]=Math.max(all[m.level],stars); store.set("levels",all); next=all[m.level]>0&&m.level<11;
@@ -278,7 +281,7 @@ async function finish(won,note,how){
   const wish=buyable?`Al negozio ora puoi prendere: ${buyable.n}.`:next_?`Ti mancano ${eur(next_.p-savings())} per: ${next_.n}.`:"";
   if(won>=10000||stars){ sfx.win(); crowd("x-h"); confetti(); } else crowd("x-s");
   while(true){
-    show(head,{big:eur(won),hint:`${note} Nel salvadanaio: +${eur(put)}.`,who:won>=10000||stars?"happy":"calm",pal:wish&&(!G.dream||chance(.6))?wish:G.dream?(won>=G.dream[2]?`E adesso ${G.dream[1]} si fa. Mi porti?`:`Per ${G.dream[1]} serve un'altra partita.`):""});
+    show(head,{big:eur(won),hint:`${note} Nel salvadanaio: +${eur(put)}. ${pts}`,who:won>=10000||stars?"happy":"calm",pal:wish&&(!G.dream||chance(.6))?wish:G.dream?(won>=G.dream[2]?`E adesso ${G.dream[1]} si fa. Mi porti?`:`Per ${G.dream[1]} serve un'altra partita.`):""});
     const a=await buttons([...(next?[["Prossimo pranzo",3,true]]:[]),...(m.seed?[]:[[m.level!==undefined?"Riprova":"Gioca ancora",1,!next]]),["Menu",2],...(m.seed||m.level!==undefined?[]:[["Negozio",4]]),["Cartolina",0]]);
     if(a===3) return play(levelMode(m.level+1)); if(a===1) return play(m); if(a===2) return menu(m.level!==undefined?"scalata":"home"); if(a===4) return menu("shop");
 await postcard(won,how);
@@ -295,6 +298,7 @@ const drawSound=()=>$("bSound").textContent="Audio: "+(sound?"sì":"no"); drawSo
 $("bSound").onclick=()=>{ sound=!sound; store.set("sound",sound); drawSound(); if(!sound) quiet(); };
 const drawMusic=()=>$("bMusic").textContent="Musica: "+(musicOn?"sì":"no"); drawMusic();
 $("bMusic").onclick=()=>{ musicOn=!musicOn; store.set("music",musicOn); drawMusic(); if(!musicOn) quiet(); };
+$("bGuide").onclick=()=>{ $("help").close(); if(!G||G.mine<0||G.result!==undefined||$("menu").hidden===false||confirm("Lasci questa partita?")) play({...MODES.festa,guide:1}); };
 $("bHelp").onclick=()=>$("help").showModal(); $("bClose").onclick=()=>$("help").close(); $("sClose").onclick=()=>$("story").close(); $("cClose").onclick=()=>$("card").close();
 $("bNew").onclick=()=>{ if(!G||G.mine<0||G.result!==undefined||confirm("Lasci questa partita?"+(G.mode.seed?" La sfida di oggi andrà persa.":""))) menu(G?.mode.level!==undefined?"scalata":"home"); };
 menu();
