@@ -10,7 +10,7 @@ QUI = Path(__file__).parent
 FILE = [
     "caso", "art", "famiglia", "casa", "ui", "film", "modes", "kin", "finali",
     "voce", "suono", "storie", "cugini", "vita", "tavolata", "feste",
-    "classifica", "logic",
+    "classifica", "carte", "logic",
 ]
 
 

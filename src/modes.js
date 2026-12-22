@@ -174,7 +174,7 @@ function menu(view="home"){
   if(view==="home"){
     const st=levelStars().reduce((a,b)=>a+b,0), day=store.get("day",{}), info={festa:"Da provare per prima",scalata:`${st} stelle su 36`,giorno:day.date===today()?(day.won===null?"Abbandonata, torna domani":`Fatta: ${eur(day.won)}`):"Oggi non l'hai ancora giocata",lampo:"Partita veloce",classica:"Come in origine",duello:"Sullo stesso computer",tema:(n=>n?`${n.name}: ${when_(n.in)}`:"Sei pranzi speciali")(nextFeast()),amici:"Sullo stesso schermo"};
     v.innerHTML=`<h2 class="logo">${NAME}</h2>${feastBanner()}<div class="cards">${Object.values(MODES).map((x,i)=>`<button class="card" data-mode="${x.id}" style="--k:${i}">${portrait(x.who===-2?NANDO:x.who<0?PACO:KIN[x.who])}<span class="label"><b>${x.name}</b><span>${x.desc}</span><em>${info[x.id]}</em></span></button>`).join("")}</div>
-      <div class="extra"><button class="mini gold_" data-go="classifica">${ONLINE.url&&!rank().nick?"Entra nella classifica mondiale":"Classifica: "+punti_(weekScore())}</button><button class="mini gold_" data-go="shop">Negozio: hai ${eur(savings())}</button><button class="mini" data-go="album">Famiglia e piatti: ${collected().size} su ${DISHES.flat().length}</button><button class="mini" data-go="trophies">Trofei: ${store.get("trophies",[]).length} su ${TROPHIES.length}</button><button class="mini" data-films="1">Filmati: ${films?"sì":"no"}</button><button class="mini" data-help="1">Come si gioca</button></div>`;
+      <div class="extra"><button class="mini gold_" data-go="classifica">${ONLINE.url&&!rank().nick?"Entra nella classifica mondiale":"Classifica: "+punti_(weekScore())}</button><button class="mini gold_" data-go="obiettivi">Obiettivi</button><button class="mini gold_" data-go="shop">Negozio: hai ${eur(savings())}</button><button class="mini" data-go="album">Famiglia e piatti: ${collected().size} su ${DISHES.flat().length}</button><button class="mini" data-go="trophies">Trofei: ${store.get("trophies",[]).length} su ${TROPHIES.length}</button><button class="mini" data-films="1">Filmati: ${films?"sì":"no"}</button><button class="mini" data-help="1">Come si gioca</button></div>`;
   }
   if(view==="scalata"){ const s=levelStars();
     v.innerHTML=`<div class="top">${back}<h2>Scalata</h2></div><div class="levels">${LEVELS.map((l,i)=>{ const open=i===0||s[i-1]>0; return `<button class="level" data-level="${i}" ${open?"":"disabled"}><i>${i+1}</i><b>${l.t}</b><span>${open?l.d:"Supera il pranzo precedente"}</span><em>${starText(s[i])}</em></button>`; }).join("")}</div>`; }
@@ -183,6 +183,7 @@ function menu(view="home"){
   if(view==="trophies"){ const have=store.get("trophies",[]);
     v.innerHTML=`<div class="top">${back}<h2>Trofei</h2></div><div class="levels">${TROPHIES.map(([n,d],i)=>`<div class="level ${have.includes(i)?"":"off"}"><i>${have.includes(i)?"★":"☆"}</i><b>${n}</b><span>${d}</span></div>`).join("")}</div>`; }
   if(view==="classifica") rankView(v,back);
+  if(view==="obiettivi") goalsView(v,back);
   if(view==="shop"){ shopSel=null; shopView(v,back); }
   if(view==="tema"){ v.innerHTML=`<div class="top">${back}<h2>Pranzi a tema</h2></div><div class="cards three">${Object.values(THEMES).map((t,i)=>{ THEME=t; const p=portrait(KIN[t.who]); THEME=null; return `<button class="card" data-theme="${t.id}" style="--k:${i}">${p}<span class="label"><b>${t.name}</b><span>${t.d}</span></span></button>`; }).join("")}</div><form class="note_ bday_"></form>`; bdayForm(v); }
   if(view==="amici"){ const n=store.get("party",[]);
@@ -197,6 +198,7 @@ $("menu").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.story) return openStory(+b.dataset.story);
   if(b.dataset.tab||b.dataset.item||b.dataset.act) return shopClick(b);
   if(b.dataset.theme){ play(themeMode(b.dataset.theme,special()?.k===b.dataset.theme)); return; }
+  if(b.dataset.goal) return swapGoal(+b.dataset.goal);
   if(b.dataset.rank) return rankClick(b.dataset.rank);
   if(b.dataset.go) menu(b.dataset.go); else if(b.dataset.films){ films=!films; store.set("films",films); b.textContent="Filmati: "+(films?"sì":"no"); } else if(b.dataset.help) $("help").showModal(); else if(b.dataset.level) play(levelMode(+b.dataset.level));
   else if(b.dataset.mode){ const k=b.dataset.mode; if(["scalata","duello","tema","amici"].includes(k)) menu(k); else if(k==="giorno"){ const d=store.get("day",{}); d.date===today()?toast(d.won===null?"La sfida di oggi è andata. Torna domani!":`Oggi hai già vinto ${eur(d.won)}. Torna domani!`):play({...MODES.giorno,seed:"chepacco"+today()}); } else play(MODES[k]); } };

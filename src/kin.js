@@ -23,7 +23,7 @@ const honesty_=w=>(G.honest??={})[w]??=(n=>{ const odd=chance(.12); return n==="
 function whisper(){
   const c=others().filter(i=>!G.boxes[i].told&&!G.boxes[i].peek&&G.boxes[i].who!==lastTeller); if(!c.length||!chance(.55)) return banter();
   const i=weighted(c.map(i=>[i,TALKERS.includes(NATURE[G.boxes[i].who])?3:1])), b=G.boxes[i], n=NATURE[b.who], h=honesty(b.who), low=b.prize.mystery?chance(.5):b.prize.side==="low"; lastTeller=b.who;
-  const says=n==="rosa"?chance(h):n==="dramma"?!chance(h):chance(h)?low:!low;
+  const says=G.mode.liars?(chance(.15)?low:!low):n==="rosa"?chance(h):n==="dramma"?!chance(h):chance(h)?low:!low;
   b.told=says?"basso":"alto"; draw(); mood(i,"x-m",3200); bubble(i,accent(b.who,pick(TELL[b.told])),3600);
 }
 // Dopo l'apertura: chi aveva parlato viene smascherato, e scattano gli effetti del carattere

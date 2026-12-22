@@ -8,10 +8,10 @@ const rnd_=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(1
 const cleanNick=s=>String(s).normalize("NFC").replace(/[^\p{L}\p{N} ._'-]/gu,"").replace(/\s+/g," ").trim().slice(0,14);
 function rank(){ const r=store.get("rank",null)||{nick:"",tot:0,n:0,world:false,fid:rnd_(4),key:rnd_(16)}; if(r.week!==monday()){ r.week=monday(); r.best=[]; } return r; }
 const weekScore=(r=rank())=>r.best.reduce((a,b)=>a+b,0);
-function pointsFor(won){ let p=Math.sqrt(Math.max(0,won))+(G.good?40:0)+G.won*25; if(G.mode.seed||G.mode.special) p*=1.5; return Math.min(MAXP,Math.round(p)); }
+function pointsFor(won){ let p=Math.sqrt(Math.max(0,won))+(G.good?40:0)+G.won*25; if(G.mode.seed||G.mode.special) p*=1.5; p*=(G.rule?.x||1)*(G.good?serieX():1); return Math.min(MAXP,Math.round(p)); }
 function addPoints(won){
   const p=pointsFor(won), r=rank(), old=weekScore(r); r.best=[...r.best,p].sort((a,b)=>b-a).slice(0,TOP); r.tot+=p; r.n++; store.set("rank",r); const now=weekScore(r); if(now>old) sendWorld().then(ok=>ok&&r.world&&placeToast());
-  return `Punti: +${p}${now-old<p?` (in classifica contano le tue ${TOP} migliori partite: +${now-old})`:""}.`;
+  return `Punti: +${p}${now-old<p?` (in classifica contano le tue ${TOP} migliori partite: +${now-old})`:""}.${serieEnd()}`;
 }
 /* Codice da mandare agli amici: nickname, settimana e punti */
 const sum_=s=>{ let h=2166136261; for(const c of "pacco"+s) h=Math.imul(h^c.codePointAt(0),16777619)>>>0; return h.toString(36); };
@@ -46,7 +46,7 @@ function rankView(v,back){
   if(rankTab==="world") list=r.world?`<div id="wList"><p class="note_">Chiedo al mondo…</p></div>`:`<div class="note_"><p>Per comparire nella classifica mondiale il gioco manda solo il soprannome e i punti della settimana. Li vedono tutti.</p><button class="big_" data-rank="join">Partecipa</button></div>`;
   v.innerHTML=`<div class="top">${back}<h2>Classifica</h2><p>Contano le tue ${TOP} migliori partite della settimana. Si riparte da zero ogni lunedì.</p></div><div class="tabs_">${tabs.map(([k,n])=>`<button class="mini ${rankTab===k?"on_":""}" data-rank="${k}" aria-pressed="${rankTab===k}">${n}</button>`).join("")}</div>${list}
     <div class="note_">${rankTab==="world"&&r.world?`<p><b>Classifica in diretta.</b> I tuoi punti partono da soli a fine partita e qui si aggiorna tutto ogni 15 secondi. Non devi mandare niente a nessuno.</p>`:rankTab!=="week"?"":`<p><b>Senza internet?</b> Copia il tuo punteggio e mandalo in chat. Loro lo incollano qui sotto, e tu incolli il loro.</p><form class="code_"><button type="button" data-rank="copy">Copia il mio punteggio</button><input name="c" autocomplete="off" aria-label="Codice di un amico" placeholder="Incolla qui il messaggio di un amico"><button>Aggiungi</button></form>`}<p id="rMsg" aria-live="polite">${esc(rankMsg)}</p>
-    <p class="how_">Punti di una partita: la radice quadrata della vincita (10.000 € fanno 100, 100.000 € fanno 316), più 40 se hai scelto bene e 25 per ogni sfida vinta. Sfida del giorno e serate speciali valgono una volta e mezza. In due e tra amici non si fanno punti.</p><button class="sec" data-rank="nick">Cambia soprannome</button>${f.length?` <button class="sec" data-rank="clear">Togli gli amici</button>`:""}${ONLINE.url&&r.world?` <button class="sec" data-rank="leave">Esci dal mondo</button>`:""}</div>`; rankMsg="";
+    <p class="how_">Punti di una partita: la radice quadrata della vincita (10.000 € fanno 100, 100.000 € fanno 316), più 40 se hai scelto bene e 25 per ogni sfida vinta. Sfida del giorno e serate speciali valgono una volta e mezza. Contano anche la regola scelta nella Festa e le scelte giuste di fila: ognuna aggiunge il 10%, fino al 50%. In due e tra amici non si fanno punti.</p><button class="sec" data-rank="nick">Cambia soprannome</button>${f.length?` <button class="sec" data-rank="clear">Togli gli amici</button>`:""}${ONLINE.url&&r.world?` <button class="sec" data-rank="leave">Esci dal mondo</button>`:""}</div>`; rankMsg="";
   const cf=v.querySelector(".code_"); if(cf) cf.onsubmit=e=>{ e.preventDefault(); const t=e.target.c.value, x=readCode(t); rankMsg=x||"Aggiunto. Vediamo chi ride adesso."; if(x) $("rMsg").textContent=x; else menu("classifica"); };
   if(rankTab==="world"&&r.world) loadWorld();
 }

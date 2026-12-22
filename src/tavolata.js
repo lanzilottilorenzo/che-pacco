@@ -50,7 +50,7 @@ function favour(){ // chi ti vuole bene, una volta a partita, ti dice una cosa v
 function kinRemember(won,how){
   if(!pacoOn()) return; const r=ricordi(), at=new Set(G.boxes.map(b=>b.who)); for(const w of at) if(r[w]) r[w].v*=.8;
   const add=(w,v,k)=>{ const m=r[w]??={v:0}; m.v=clamp(m.v+v,-3,3); m.k=k; };
-  for(const b of G.boxes) if(b.told&&b.openedBy&&!b.prize.mystery){ const low=b.prize.side==="low"; if(b.told==="alto"&&!low) add(b.who,-.8,"warned"); if(b.told==="basso"&&low) add(b.who,.6,"trust"); }
+  for(const b of G.boxes) if(b.told&&!G.mode.liars&&b.openedBy&&!b.prize.mystery){ const low=b.prize.side==="low"; if(b.told==="alto"&&!low) add(b.who,-.8,"warned"); if(b.told==="basso"&&low) add(b.who,.6,"trust"); }
   if(G.first!==undefined) add(G.first,-1,"first"); for(const w of new Set(G.leftKin||[])) add(w,-1,"left");
   const w=G.boxes[G.mine].who; add(w,how.startsWith("aprendo")&&won>=50000?1.8:1.2,how.startsWith("aprendo")&&won>=50000?"big":"kept"); store.set("ricordi",r);
 }

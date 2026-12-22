@@ -38,6 +38,7 @@ Crea `che-pacco.html`: aprilo con doppio clic. Dopo ogni modifica rilancia il co
 | `film.js`, `finali.js` | Filmati di inizio e di fine |
 | `modes.js` | Menu, modalità e trofei |
 | `classifica.js` | Punti, classifica tra amici e mondiale |
+| `carte.js` | Regole della Festa, ospiti al telefono, ultimo caffè, serie e obiettivi |
 | `suono.js`, `voce.js` | Musica, effetti e movimento delle bocche |
 | `ui.js` | Tavolo, pulsanti e fumetti |
 | `logic.js` | Come procede una partita, sfide e telefonate |
