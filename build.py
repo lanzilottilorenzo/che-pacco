@@ -8,7 +8,9 @@ QUI = Path(__file__).parent
 
 # L'ordine conta: ogni file usa cose definite in quelli prima.
 FILE = [
-    "caso", "art", "famiglia", "casa", "ui", "film", "modes", "kin", "finali", "voce", "suono", "storie", "cugini", "vita", "tavolata", "feste", "classifica", "logic",
+    "caso", "art", "famiglia", "casa", "ui", "film", "modes", "kin", "finali",
+    "voce", "suono", "storie", "cugini", "vita", "tavolata", "feste",
+    "classifica", "logic",
 ]
 
 
